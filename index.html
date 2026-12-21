@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Semáforo de Playa · Última Hora</title>
+  <title>Semáforo de Playa · Última Hora (AEMET Real)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       Tokens de diseño costero (alto contraste, sin dependencias externas)
-       ========================================================================== */
     :root {
-      --bg: #f3f7f9;
+      --bg: #f1f6f8;
       --surface: #ffffff;
-      --surface-2: #eaf1f5;
-      --ink: #0f2432;
-      --ink-muted: #4b6575;
-      --border: #d5e2ea;
+      --surface-alt: #f7fafc;
+      --ink: #0f2533;
+      --muted: #526a7a;
+      --border: #d5e2e9;
       --accent: #0b6e8a;
-      --accent-ink: #ffffff;
-      --ok-bg: #e7f6ee;
+      --accent-soft: #e3f2f6;
+      --ok-bg: #e6f6ee;
       --ok-fg: #11643a;
       --ok-bd: #9fd7b9;
       --warn-bg: #fff6e0;
@@ -26,569 +27,286 @@
       --bad-bg: #fdecec;
       --bad-fg: #9c1c1c;
       --bad-bd: #f3b2b2;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 6px 24px rgba(15, 36, 50, 0.06);
-      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b161e;
-        --surface: #12212c;
-        --surface-2: #192d3b;
-        --ink: #e8f1f6;
-        --ink-muted: #9cb4c3;
-        --border: #253d4e;
-        --accent: #22a3c7;
-        --accent-ink: #06151d;
-        --ok-bg: #103222;
-        --ok-fg: #6ee7a8;
-        --ok-bd: #1f6343;
-        --warn-bg: #33260b;
-        --warn-fg: #fcd36d;
-        --warn-bd: #735414;
-        --bad-bg: #381417;
-        --bad-fg: #ff9b9b;
-        --bad-bd: #7a2930;
-        --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
     body {
-      font-family: var(--font);
-      background: radial-gradient(circle at 15% 0%, rgba(11, 110, 138, 0.09), transparent 45%), var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(11, 110, 138, 0.10), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(20, 150, 175, 0.08), transparent 36%),
+        var(--bg);
       color: var(--ink);
-      line-height: 1.45;
       min-height: 100vh;
     }
 
-    .container {
-      width: min(1200px, 100% - 2rem);
-      margin: 0 auto;
-      padding: 1rem 0 3rem;
-    }
-
-    /* ==========================================================================
-       Barra superior
-       ========================================================================== */
-    .topbar {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1rem 1.25rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(15, 37, 51, 0.05);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      min-width: 240px;
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #0b6e8a, #1698b8);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.18rem;
-      letter-spacing: -0.015em;
-    }
-
-    .meta-line {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.2rem;
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--ink);
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
-    .badge.bad { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-bd); }
-
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.2rem;
-      gap: 0.15rem;
-    }
-
-    .segmented button {
-      border: 0;
-      background: transparent;
-      color: var(--ink-muted);
-      padding: 0.45rem 0.7rem;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .segmented button[aria-pressed="true"] {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    button.btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 0.55rem 0.85rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-    button.btn:active { transform: scale(0.98); }
-    button.btn.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: transparent;
-    }
-
-    /* ==========================================================================
-       Franja de controles y cajón AEMET
-       ========================================================================== */
-    .controls {
-      margin-top: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1rem 1.25rem;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
-      align-items: end;
-    }
-
-    .field label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      margin-bottom: 0.35rem;
-    }
-    .field label strong { color: var(--ink); }
 
     input[type="range"] {
-      width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.55rem 0.75rem;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-bd); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-fg); border: 1px solid var(--bad-bd); }
+    .badge-neutral { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
 
-    .drawer {
-      margin-top: 0.85rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .drawer summary {
-      list-style: none;
-      padding: 0.8rem 1.25rem;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface-2);
-    }
-    .drawer-body {
-      padding: 1rem 1.25rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.85rem;
-      align-items: end;
-    }
-    .drawer input[type="password"],
-    .drawer input[type="text"] {
-      width: 100%;
-      padding: 0.55rem 0.7rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 0.85rem;
-    }
-    .status-msg {
-      margin-top: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-    }
+    .detail-row { display: none; }
+    .detail-row.open { display: table-row; }
 
-    /* ==========================================================================
-       Sección Hero: Top 3
-       ========================================================================== */
-    .section-head {
-      margin: 1.5rem 0 0.75rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-    .section-head h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
-    }
-    .section-head p {
-      margin: 0;
-      font-size: 0.84rem;
-      color: var(--ink-muted);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1rem;
-    }
-
-    .hero-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.15rem 1.25rem;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      position: relative;
-    }
-    .hero-card.rank-1 {
-      border-color: var(--accent);
-      box-shadow: 0 10px 28px rgba(11, 110, 138, 0.14);
-    }
-    .hero-card.blocked {
-      border-color: var(--bad-bd);
-      background: linear-gradient(180deg, var(--bad-bg) 0%, var(--surface) 28%);
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-    .rank-pill {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-    }
-    .hero-title {
-      margin: 0.1rem 0 0;
-      font-size: 1.22rem;
-    }
-    .hero-sub {
-      font-size: 0.82rem;
-      color: var(--ink-muted);
-    }
-
-    .score-box {
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .score-num {
-      font-size: 1.8rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-    .score-delta {
-      margin-top: 0.25rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-    }
-    .kpi {
-      background: var(--surface-2);
-      border-radius: var(--radius-sm);
-      padding: 0.5rem 0.6rem;
-    }
-    .kpi span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-    }
-    .kpi strong {
-      font-size: 0.92rem;
-    }
-
-    .tiebreaker {
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 0.6rem 0.75rem;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border-left: 3px solid var(--accent);
-    }
-    .hero-card.blocked .tiebreaker {
-      border-left-color: var(--bad-fg);
-      background: var(--bad-bg);
-      color: var(--bad-fg);
-    }
-
-    /* ==========================================================================
-       Tabla comparativa expandible
-       ========================================================================== */
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-      font-size: 0.86rem;
-    }
-    th, td {
-      padding: 0.75rem 0.85rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      background: var(--surface-2);
-    }
-    tr.main-row {
-      cursor: pointer;
-      transition: background 0.12s ease;
-    }
-    tr.main-row:hover { background: var(--surface-2); }
-
-    tr.detail-row { display: none; background: var(--bg); }
-    tr.detail-row.open { display: table-row; }
-
-    .breakdown {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.65rem;
-      padding: 0.25rem 0;
-    }
-    .bar-item span {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      margin-bottom: 0.25rem;
-    }
-    .bar-track {
-      height: 7px;
-      border-radius: 999px;
-      background: var(--border);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
-
-    .empty-state {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      text-align: center;
-      color: var(--ink-muted);
-    }
-
-    @media (max-width: 640px) {
-      .container { width: calc(100% - 1rem); }
-      .topbar { padding: 0.9rem; }
+    .progress-bar-fill {
+      transition: width 0.25s ease;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Barra superior -->
-    <header class="topbar" role="banner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="8.5" r="1.6" fill="currentColor" />
-            <circle cx="12" cy="15.5" r="1.6" fill="currentColor" />
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+
+    <!-- =====================================================================
+         BARRA SUPERIOR: Identidad, Estado Real y Perfiles
+         ===================================================================== -->
+    <header class="card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0b6e8a] to-[#1496b5] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="8.2" r="1.7" fill="currentColor"></circle>
+            <circle cx="12" cy="15.8" r="1.7" fill="currentColor"></circle>
           </svg>
         </div>
         <div>
-          <h1>Semáforo de Playa · Última Hora</h1>
-          <div class="meta-line">
-            <span id="lastUpdate">Actualizado: --:--</span>
-            <span id="sourceBadge" class="badge warn">Simulado AEMET (demo)</span>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f2533]">
+            Semáforo de Playa · Última Hora
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#526a7a]">
+            <span id="statusPill" class="px-2.5 py-0.5 rounded-full font-semibold badge-neutral">
+              Sin API Key
+            </span>
+            <span id="lastUpdateText">Última consulta: —</span>
+            <span class="hidden sm:inline">•</span>
+            <span>Datos 100% reales de AEMET OpenData</span>
           </div>
         </div>
       </div>
 
-      <div class="top-actions">
-        <div class="segmented" role="group" aria-label="Perfil de decisión">
-          <button type="button" data-preset="familiar" aria-pressed="true">Familiar / Calma</button>
-          <button type="button" data-preset="paseo" aria-pressed="false">Paseo / Fotografía</button>
-          <button type="button" data-preset="deportiva" aria-pressed="false">Deportiva / Viento</button>
+      <!-- Selector de perfil de decisión -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex bg-[#eef4f7] p-1 rounded-xl border border-[#d5e2e9]" role="group" aria-label="Perfil de decisión">
+          <button type="button" data-preset="familiar" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Familiar / Calma
+          </button>
+          <button type="button" data-preset="paseo" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Paseo / Foto
+          </button>
+          <button type="button" data-preset="deportiva" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Deportiva / Viento
+          </button>
         </div>
-        <button type="button" class="btn primary" id="simulateDeltaBtn">
-          Simular parte AEMET (delta)
-        </button>
       </div>
     </header>
 
-    <!-- Franja de controles -->
-    <section class="controls" aria-label="Controles de decisión">
-      <div class="field">
-        <label for="radiusRange">Radio máximo <strong id="radiusVal">180 km</strong></label>
-        <input id="radiusRange" type="range" min="40" max="750" step="10" value="180" />
-      </div>
-      <div class="field">
-        <label for="wProx">Peso proximidad <strong id="wProxVal">35%</strong></label>
-        <input id="wProx" type="range" min="0" max="100" step="5" value="35" />
-      </div>
-      <div class="field">
-        <label for="wConfort">Peso confort / viento <strong id="wConfortVal">40%</strong></label>
-        <input id="wConfort" type="range" min="0" max="100" step="5" value="40" />
-      </div>
-      <div class="field">
-        <label for="wAgua">Peso agua / UV <strong id="wAguaVal">25%</strong></label>
-        <input id="wAgua" type="range" min="0" max="100" step="5" value="25" />
-      </div>
-      <div class="toggle-row">
-        <label for="onlyAptasToggle" style="cursor:pointer;">Solo aptas (sin bloqueo)</label>
-        <input id="onlyAptasToggle" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);" />
+    <!-- =====================================================================
+         BARRA DE API KEY AEMET (Sin hardcodear, solo localStorage)
+         ===================================================================== -->
+    <section class="card overflow-hidden">
+      <button type="button" id="toggleApiDrawer" class="w-full px-4 sm:px-5 py-3 bg-[#f7fafc] hover:bg-[#eff5f8] transition flex flex-wrap items-center justify-between gap-2 text-left">
+        <div class="flex items-center gap-2">
+          <svg id="apiChevron" class="w-4 h-4 text-[#0b6e8a] transition-transform rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+          <span class="text-sm font-bold text-[#0f2533]">Conexión AEMET OpenData (API Key obligatoria · Caché 30 min)</span>
+        </div>
+        <span id="cacheSummary" class="text-xs font-semibold px-2.5 py-0.5 rounded-full badge-neutral">
+          0 playas en caché
+        </span>
+      </button>
+
+      <div id="apiDrawerBody" class="p-4 sm:p-5 border-t border-[#d5e2e9] space-y-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+          <div class="lg:col-span-6">
+            <label for="apiKeyInput" class="block text-xs font-semibold text-[#526a7a] mb-1">
+              Tu API Key de AEMET OpenData (se guarda solo en tu navegador)
+            </label>
+            <input
+              id="apiKeyInput"
+              type="password"
+              placeholder="Pega aquí tu api_key obtenida en opendata.aemet.es"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#c6d7e2] bg-[#f7fafc] text-sm focus:outline-none focus:ring-2 focus:ring-[#0b6e8a]"
+            />
+          </div>
+          <div class="lg:col-span-6 flex flex-wrap gap-2">
+            <button type="button" id="saveAndFetchBtn" class="px-4 py-2.5 rounded-xl bg-[#0b6e8a] hover:bg-[#095970] text-white text-sm font-semibold transition cursor-pointer">
+              Guardar y consultar
+            </button>
+            <button type="button" id="forceRefreshBtn" class="px-4 py-2.5 rounded-xl border border-[#0b6e8a] text-[#0b6e8a] hover:bg-[#e3f2f6] text-sm font-semibold transition cursor-pointer">
+              Forzar actualización
+            </button>
+            <button type="button" id="clearCacheBtn" class="px-3.5 py-2.5 rounded-xl border border-[#c6d7e2] text-[#526a7a] hover:bg-[#f1f6f8] text-sm font-semibold transition cursor-pointer">
+              Limpiar caché
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-[#526a7a]">
+          ¿No tienes clave? Solicítala gratis en
+          <a href="https://opendata.aemet.es/centrodedescargas/altaUsuario" target="_blank" rel="noopener noreferrer" class="text-[#0b6e8a] font-semibold underline">
+            opendata.aemet.es
+          </a>.
+          Esta app no incluye datos simulados: si falta la clave o falla una petición, se mostrará el estado real.
+        </p>
       </div>
     </section>
 
-    <!-- Cajón colapsable AEMET OpenData -->
-    <details class="drawer">
-      <summary>
-        <span>Conexión AEMET OpenData (opcional · con caché y fallback automático)</span>
-        <span class="badge" id="cacheBadge">Caché local lista</span>
-      </summary>
-      <div class="drawer-body">
-        <div class="field">
-          <label for="aemetKeyInput">API Key AEMET OpenData</label>
-          <input id="aemetKeyInput" type="password" placeholder="Pega tu api_key aquí (se guarda en localStorage)" />
+    <!-- =====================================================================
+         CONTROLES DE UBICACIÓN, PROXIMIDAD Y PESOS
+         ===================================================================== -->
+    <section class="card p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <!-- Botón GPS -->
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-[#526a7a] mb-1">Origen por GPS</label>
+          <button type="button" id="gpsBtn" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f2533] hover:bg-[#193a4f] text-white text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>📍</span>
+            <span>Usar mi ubicación</span>
+          </button>
         </div>
-        <div class="field">
-          <label for="aemetBeachId">ID Playa AEMET (opcional, p. ej. 1101201)</label>
-          <input id="aemetBeachId" type="text" placeholder="Ej. 2105001 (Matalascañas)" />
+
+        <!-- Selector manual de ciudad / provincia -->
+        <div class="md:col-span-4">
+          <label for="citySelect" class="block text-xs font-semibold text-[#526a7a] mb-1">
+            O elegir ciudad/provincia manualmente
+          </label>
+          <select id="citySelect" class="w-full px-3 py-2.5 rounded-xl border border-[#c6d7e2] bg-[#f7fafc] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b6e8a]">
+          </select>
         </div>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-          <button type="button" class="btn" id="fetchAemetBtn">Consultar AEMET</button>
-          <button type="button" class="btn" id="resetDemoBtn">Restaurar demo</button>
+
+        <!-- Radio máximo -->
+        <div class="md:col-span-3">
+          <label for="radiusRange" class="flex justify-between text-xs font-semibold text-[#526a7a] mb-1.5">
+            <span>Radio máximo</span>
+            <strong id="radiusVal" class="text-[#0f2533]">180 km</strong>
+          </label>
+          <input id="radiusRange" type="range" min="50" max="500" step="10" value="180" class="w-full" />
+        </div>
+
+        <!-- Límite de playas a consultar -->
+        <div class="md:col-span-2">
+          <label for="maxBeachesSelect" class="block text-xs font-semibold text-[#526a7a] mb-1">
+            Máx. playas AEMET
+          </label>
+          <select id="maxBeachesSelect" class="w-full px-3 py-2.5 rounded-xl border border-[#c6d7e2] bg-[#f7fafc] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b6e8a]">
+            <option value="5">5 cercanas</option>
+            <option value="8" selected>8 cercanas</option>
+            <option value="10">10 cercanas</option>
+            <option value="12">12 cercanas</option>
+          </select>
         </div>
       </div>
-      <div class="drawer-body" style="padding-top:0;">
-        <div class="status-msg" id="aemetStatus">
-          Sin clave configurada: el motor opera con snapshots AEMET simulados y deltas de última hora. Si hay error CORS, red o límite, cae automáticamente a caché/demo.
+
+      <!-- Fila de pesos de puntuación y filtro -->
+      <div class="pt-3 border-t border-[#e4edf2] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+        <div>
+          <label for="wProx" class="flex justify-between text-xs font-semibold text-[#526a7a] mb-1">
+            <span>Peso proximidad</span>
+            <strong id="wProxVal" class="text-[#0f2533]">35%</strong>
+          </label>
+          <input id="wProx" type="range" min="0" max="100" step="5" value="35" class="w-full" />
         </div>
+        <div>
+          <label for="wConfort" class="flex justify-between text-xs font-semibold text-[#526a7a] mb-1">
+            <span>Peso confort / viento</span>
+            <strong id="wConfortVal" class="text-[#0f2533]">40%</strong>
+          </label>
+          <input id="wConfort" type="range" min="0" max="100" step="5" value="40" class="w-full" />
+        </div>
+        <div>
+          <label for="wAgua" class="flex justify-between text-xs font-semibold text-[#526a7a] mb-1">
+            <span>Peso agua / UV</span>
+            <strong id="wAguaVal" class="text-[#0f2533]">25%</strong>
+          </label>
+          <input id="wAgua" type="range" min="0" max="100" step="5" value="25" class="w-full" />
+        </div>
+        <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#f7fafc] border border-[#d5e2e9] cursor-pointer text-xs font-semibold text-[#0f2533]">
+          <span>Solo aptas (sin bloqueo)</span>
+          <input id="onlyAptasToggle" type="checkbox" class="w-4 h-4 accent-[#0b6e8a]" />
+        </label>
       </div>
-    </details>
 
-    <!-- Top 3 Hero -->
-    <div class="section-head">
-      <h2>Top 3 · Decisión de última hora</h2>
-      <p id="rankingMeta">Ranking normalizado 0-100 con bloqueo por aviso costero o racha extrema</p>
-    </div>
-    <section class="hero-grid" id="heroGrid" aria-live="polite"></section>
-
-    <!-- Tabla comparativa expandible -->
-    <div class="section-head">
-      <h2>Comparativa completa</h2>
-      <p>Haz clic en cualquier fila para ver el desglose normalizado por parámetro</p>
-    </div>
-    <section class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Playa</th>
-            <th>Estado</th>
-            <th>Nota</th>
-            <th>Delta</th>
-            <th>Distancia</th>
-            <th>Viento</th>
-            <th>Agua / Aire</th>
-            <th>UV</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
+      <div id="originInfo" class="text-xs text-[#526a7a]"></div>
     </section>
+
+    <!-- =====================================================================
+         BARRA DE PROGRESO (cola secuencial AEMET)
+         ===================================================================== -->
+    <section id="progressBanner" class="hidden card p-4 border-[#0b6e8a]/40 bg-[#f0f9fc]">
+      <div class="flex items-center justify-between text-xs font-semibold text-[#0b6e8a] mb-2">
+        <span id="progressText">Consultando AEMET OpenData...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-[#d3e8ef] overflow-hidden">
+        <div id="progressFill" class="h-full bg-[#0b6e8a] progress-bar-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         BANNER DE ERRORES REALES (si falla algún ID, 429, 404, CORS, etc.)
+         ===================================================================== -->
+    <section id="errorBanner" class="hidden card p-4 border-[#f3b2b2] bg-[#fdecec] text-[#9c1c1c] text-xs space-y-1.5">
+      <div class="font-bold flex items-center justify-between">
+        <span>Incidencias en la consulta real a AEMET OpenData</span>
+        <button type="button" id="closeErrorBanner" class="underline font-semibold cursor-pointer">Ocultar</button>
+      </div>
+      <ul id="errorList" class="list-disc list-inside space-y-0.5"></ul>
+    </section>
+
+    <!-- =====================================================================
+         TOP 3 · TARJETAS DE DECISIÓN
+         ===================================================================== -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Top 3 · Decisión de última hora</h2>
+        <p id="rankingSubtitle" class="text-xs text-[#526a7a]">
+          Ordenado por puntuación 0-100 con bloqueo por viento/oleaje fuerte
+        </p>
+      </div>
+      <div id="heroGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =====================================================================
+         TABLA COMPARATIVA COMPLETA
+         ===================================================================== -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Comparativa de playas consultadas</h2>
+        <p class="text-xs text-[#526a7a]">Haz clic en cualquier fila para ver el desglose normalizado y el parte bruto de AEMET</p>
+      </div>
+      <div class="card overflow-x-auto">
+        <table class="w-full min-w-[820px] text-sm border-collapse">
+          <thead class="bg-[#f2f7fa] text-[11px] uppercase tracking-wider text-[#526a7a]">
+            <tr>
+              <th class="px-4 py-3 text-left font-bold">#</th>
+              <th class="px-4 py-3 text-left font-bold">Playa</th>
+              <th class="px-4 py-3 text-left font-bold">Estado</th>
+              <th class="px-4 py-3 text-left font-bold">Nota</th>
+              <th class="px-4 py-3 text-left font-bold">Distancia</th>
+              <th class="px-4 py-3 text-left font-bold">Viento / Oleaje</th>
+              <th class="px-4 py-3 text-left font-bold">Agua / Máx</th>
+              <th class="px-4 py-3 text-left font-bold">UV</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-[#e3edf2]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[#647d8c] py-3">
+      Datos meteorológicos obtenidos directamente de la API oficial de
+      <strong>AEMET OpenData</strong> desde tu navegador (sin servidor intermedio ni datos simulados).
+    </footer>
   </div>
 
   <script>
@@ -596,273 +314,488 @@
       "use strict";
 
       /* ======================================================================
-         Dataset base de playas (Andalucía/Sur + referencias Levante/Norte)
+         1. CIUDADES / PROVINCIAS DE REFERENCIA (fallback manual GPS)
          ====================================================================== */
-      const INITIAL_BEACHES = [
-        { id: "matalascanas", name: "Matalascañas", zone: "Huelva · Atlántico", distKm: 122, avgKmh: 92, air: 24, water: 19, wind: 14, windDir: "SO", uv: 6, state: "Despejado", warning: false, note: "Acceso cómodo" },
-        { id: "isla-canela", name: "Isla Canela", zone: "Huelva · Atlántico", distKm: 168, avgKmh: 95, air: 25, water: 20, wind: 12, windDir: "O", uv: 6, state: "Intervalos", warning: false, note: "Arena amplia" },
-        { id: "chipiona", name: "Chipiona (Regla)", zone: "Cádiz · Atlántico", distKm: 108, avgKmh: 88, air: 23, water: 18, wind: 18, windDir: "NO", uv: 5, state: "Bruma ligera", warning: false, note: "Cerca de salida" },
-        { id: "conil", name: "Conil de la Frontera", zone: "Cádiz · Atlántico", distKm: 156, avgKmh: 90, air: 24, water: 18, wind: 22, windDir: "SE", uv: 7, state: "Despejado", warning: false, note: "Calas resguardadas" },
-        { id: "el-palmar", name: "El Palmar", zone: "Cádiz · Atlántico", distKm: 166, avgKmh: 89, air: 24, water: 17, wind: 31, windDir: "E", uv: 7, state: "Viento moderado", warning: false, note: "Ideal surf" },
-        { id: "zahara", name: "Zahara de los Atunes", zone: "Cádiz · Estrecho", distKm: 188, avgKmh: 86, air: 25, water: 18, wind: 26, windDir: "E", uv: 7, state: "Despejado", warning: false, note: "Aguas claras" },
-        { id: "bolonia", name: "Bolonia", zone: "Cádiz · Estrecho", distKm: 196, avgKmh: 84, air: 24, water: 17, wind: 46, windDir: "E (Levante)", uv: 8, state: "Aviso costero", warning: true, note: "Racha fuerte" },
-        { id: "tarifa", name: "Valdevaqueros / Tarifa", zone: "Cádiz · Estrecho", distKm: 206, avgKmh: 85, air: 23, water: 17, wind: 52, windDir: "E (Levante)", uv: 8, state: "Temporal viento", warning: true, note: "Solo kite/windsurf" },
-        { id: "nerja", name: "Burriana · Nerja", zone: "Málaga · Mediterráneo", distKm: 238, avgKmh: 96, air: 26, water: 21, wind: 11, windDir: "SE", uv: 7, state: "Despejado", warning: false, note: "Agua templada" },
-        { id: "maro", name: "Cala de Maro", zone: "Málaga · Mediterráneo", distKm: 245, avgKmh: 92, air: 26, water: 21, wind: 10, windDir: "E", uv: 7, state: "Soleado", warning: false, note: "Poca brisa" },
-        { id: "javea", name: "Arenal · Jávea", zone: "Alicante · Levante", distKm: 560, avgKmh: 104, air: 27, water: 23, wind: 15, windDir: "E", uv: 8, state: "Despejado", warning: false, note: "Lejos por carretera" },
-        { id: "laredo", name: "La Salvé · Laredo", zone: "Cantabria · Norte", distKm: 730, avgKmh: 102, air: 19, water: 16, wind: 21, windDir: "NO", uv: 4, state: "Nubes altas", warning: false, note: "Clima fresco" }
+      const SPAIN_CITIES = [
+        { name: "Sevilla", lat: 37.3891, lon: -5.9845 },
+        { name: "Madrid", lat: 40.4168, lon: -3.7038 },
+        { name: "Barcelona", lat: 41.3874, lon: 2.1686 },
+        { name: "Valencia", lat: 39.4699, lon: -0.3763 },
+        { name: "Málaga", lat: 36.7213, lon: -4.4214 },
+        { name: "Cádiz", lat: 36.5271, lon: -6.2886 },
+        { name: "Huelva", lat: 37.2614, lon: -6.9447 },
+        { name: "Alicante", lat: 38.3452, lon: -0.4810 },
+        { name: "Murcia", lat: 37.9922, lon: -1.1307 },
+        { name: "Granada", lat: 37.1773, lon: -3.5986 },
+        { name: "Almería", lat: 36.8340, lon: -2.4637 },
+        { name: "Tarragona", lat: 41.1189, lon: 1.2445 },
+        { name: "Girona", lat: 41.9794, lon: 2.8214 },
+        { name: "Castellón", lat: 39.9864, lon: -0.0513 },
+        { name: "Palma de Mallorca", lat: 39.5696, lon: 2.6502 },
+        { name: "A Coruña", lat: 43.3623, lon: -8.4115 },
+        { name: "Vigo / Pontevedra", lat: 42.2406, lon: -8.7207 },
+        { name: "Gijón (Asturias)", lat: 43.5322, lon: -5.6611 },
+        { name: "Santander (Cantabria)", lat: 43.4623, lon: -3.8099 },
+        { name: "Bilbao (Bizkaia)", lat: 43.2630, lon: -2.9350 },
+        { name: "San Sebastián (Gipuzkoa)", lat: 43.3183, lon: -1.9812 },
+        { name: "Las Palmas de Gran Canaria", lat: 28.1235, lon: -15.4363 },
+        { name: "Santa Cruz de Tenerife", lat: 28.4636, lon: -16.2518 }
       ];
 
+      /* ======================================================================
+         2. CATÁLOGO REAL DE PLAYAS DE TODA ESPAÑA (IDs AEMET 7 dígitos)
+         ====================================================================== */
+      const BEACH_CATALOG = [
+        // Andalucía - Huelva
+        { id: "2105001", name: "El Parador (Matalascañas)", province: "Huelva", coast: "Atlántico", lat: 37.0029, lon: -6.5494 },
+        { id: "2101001", name: "Isla Canela", province: "Huelva", coast: "Atlántico", lat: 37.1856, lon: -7.3389 },
+        { id: "2106001", name: "Punta Umbría", province: "Huelva", coast: "Atlántico", lat: 37.1822, lon: -6.9736 },
+        { id: "2105002", name: "Torre del Loro (Mazagón)", province: "Huelva", coast: "Atlántico", lat: 37.0981, lon: -6.7745 },
+        // Andalucía - Cádiz
+        { id: "1101201", name: "La Victoria", province: "Cádiz", coast: "Atlántico", lat: 36.5067, lon: -6.2768 },
+        { id: "1101601", name: "Regla (Chipiona)", province: "Cádiz", coast: "Atlántico", lat: 36.7311, lon: -6.4398 },
+        { id: "1101401", name: "La Fontanilla (Conil)", province: "Cádiz", coast: "Atlántico", lat: 36.2833, lon: -6.0964 },
+        { id: "1103501", name: "Bolonia", province: "Cádiz", coast: "Estrecho", lat: 36.0897, lon: -5.7744 },
+        { id: "1103502", name: "Valdevaqueros", province: "Cádiz", coast: "Estrecho", lat: 36.0664, lon: -5.6894 },
+        // Andalucía - Málaga
+        { id: "2906701", name: "La Malagueta", province: "Málaga", coast: "Mediterráneo", lat: 36.7186, lon: -4.4079 },
+        { id: "2907501", name: "Burriana (Nerja)", province: "Málaga", coast: "Mediterráneo", lat: 36.7501, lon: -3.8644 },
+        { id: "2906901", name: "La Fontanilla (Marbella)", province: "Málaga", coast: "Mediterráneo", lat: 36.5061, lon: -4.8926 },
+        // Andalucía - Granada & Almería
+        { id: "1801701", name: "San Cristóbal (Almuñécar)", province: "Granada", coast: "Costa Tropical", lat: 36.7302, lon: -3.6997 },
+        { id: "0401301", name: "El Zapillo", province: "Almería", coast: "Mediterráneo", lat: 36.8276, lon: -2.4487 },
+        { id: "0405201", name: "San José (Cabo de Gata)", province: "Almería", coast: "Mediterráneo", lat: 36.7610, lon: -2.1095 },
+        // Región de Murcia
+        { id: "3001601", name: "Calblanque", province: "Murcia", coast: "Mediterráneo", lat: 37.6003, lon: -0.7336 },
+        { id: "3003501", name: "La Puntica (Mar Menor)", province: "Murcia", coast: "Mar Menor", lat: 37.8266, lon: -0.7781 },
+        // Comunidad Valenciana
+        { id: "0301401", name: "El Postiguet", province: "Alicante", coast: "Mediterráneo", lat: 38.3444, lon: -0.4781 },
+        { id: "0303101", name: "Levante (Benidorm)", province: "Alicante", coast: "Mediterráneo", lat: 38.5356, lon: -0.1190 },
+        { id: "0308201", name: "El Arenal (Jávea)", province: "Alicante", coast: "Mediterráneo", lat: 38.7731, lon: 0.1883 },
+        { id: "4625001", name: "La Malvarrosa", province: "Valencia", coast: "Mediterráneo", lat: 39.4765, lon: -0.3239 },
+        { id: "4613101", name: "Nord (Gandía)", province: "Valencia", coast: "Mediterráneo", lat: 39.0056, lon: -0.1636 },
+        { id: "1208901", name: "Norte (Peñíscola)", province: "Castellón", coast: "Mediterráneo", lat: 40.3654, lon: 0.4055 },
+        // Cataluña
+        { id: "4314801", name: "El Miracle", province: "Tarragona", coast: "Costa Daurada", lat: 41.1145, lon: 1.2602 },
+        { id: "4312301", name: "Llevant (Salou)", province: "Tarragona", coast: "Costa Daurada", lat: 41.0736, lon: 1.1376 },
+        { id: "0801901", name: "La Barceloneta", province: "Barcelona", coast: "Mediterráneo", lat: 41.3784, lon: 2.1925 },
+        { id: "0827001", name: "La Ribera (Sitges)", province: "Barcelona", coast: "Mediterráneo", lat: 41.2345, lon: 1.8086 },
+        { id: "1709501", name: "Gran de Lloret", province: "Girona", coast: "Costa Brava", lat: 41.6987, lon: 2.8482 },
+        // Baleares
+        { id: "0704001", name: "Can Pere Antoni", province: "Mallorca", coast: "Baleares", lat: 39.5612, lon: 2.6641 },
+        { id: "0700301", name: "Alcúdia", province: "Mallorca", coast: "Baleares", lat: 39.8390, lon: 3.1235 },
+        { id: "0701501", name: "Cala Galdana", province: "Menorca", coast: "Baleares", lat: 39.9369, lon: 3.9614 },
+        { id: "0702601", name: "Playa d'en Bossa", province: "Ibiza", coast: "Baleares", lat: 38.8856, lon: 1.4098 },
+        // Galicia
+        { id: "3605701", name: "Samil", province: "Pontevedra", coast: "Rías Baixas", lat: 42.2089, lon: -8.7764 },
+        { id: "3605101", name: "Silgar (Sanxenxo)", province: "Pontevedra", coast: "Rías Baixas", lat: 42.4002, lon: -8.8075 },
+        { id: "1503001", name: "Riazor", province: "A Coruña", coast: "Atlántico", lat: 43.3688, lon: -8.4143 },
+        { id: "2705101", name: "As Catedrais", province: "Lugo", coast: "Cantábrico", lat: 43.5539, lon: -7.1573 },
+        // Asturias & Cantabria
+        { id: "3302401", name: "San Lorenzo", province: "Asturias", coast: "Cantábrico", lat: 43.5419, lon: -5.6508 },
+        { id: "3303601", name: "Torimbia (Llanes)", province: "Asturias", coast: "Cantábrico", lat: 43.4414, lon: -4.8531 },
+        { id: "3907501", name: "El Sardinero", province: "Cantabria", coast: "Cantábrico", lat: 43.4731, lon: -3.7845 },
+        { id: "3903501", name: "La Salvé (Laredo)", province: "Cantabria", coast: "Cantábrico", lat: 43.4139, lon: -3.4281 },
+        // País Vasco
+        { id: "4804401", name: "Ereaga (Getxo)", province: "Bizkaia", coast: "Cantábrico", lat: 43.3475, lon: -3.0086 },
+        { id: "2006901", name: "La Concha", province: "Gipuzkoa", coast: "Cantábrico", lat: 43.3156, lon: -1.9883 },
+        { id: "2007901", name: "Zarautz", province: "Gipuzkoa", coast: "Cantábrico", lat: 43.2891, lon: -2.1645 },
+        // Islas Canarias
+        { id: "3501601", name: "Las Canteras", province: "Gran Canaria", coast: "Atlántico", lat: 28.1389, lon: -15.4368 },
+        { id: "3501901", name: "Maspalomas", province: "Gran Canaria", coast: "Atlántico", lat: 27.7410, lon: -15.5819 },
+        { id: "3803801", name: "Las Teresitas", province: "Tenerife", coast: "Atlántico", lat: 28.5089, lon: -16.1856 },
+        { id: "3800101", name: "El Duque (Adeje)", province: "Tenerife", coast: "Atlántico", lat: 28.0919, lon: -16.7433 },
+        { id: "3503401", name: "Papagayo", province: "Lanzarote", coast: "Atlántico", lat: 28.8397, lon: -13.7881 },
+        { id: "3501401", name: "Sotavento", province: "Fuerteventura", coast: "Atlántico", lat: 28.1174, lon: -14.2367 }
+      ];
+
+      /* ======================================================================
+         3. PERFILES DE PUNTUACIÓN Y CONSTANTES
+         ====================================================================== */
       const PRESETS = {
-        familiar: { prox: 35, confort: 40, agua: 25, idealWind: 10, idealWater: 21 },
-        paseo:    { prox: 40, confort: 45, agua: 15, idealWind: 16, idealWater: 18 },
-        deportiva:{ prox: 25, confort: 50, agua: 25, idealWind: 30, idealWater: 19 }
+        familiar:  { prox: 35, confort: 40, agua: 25, idealWind: 10, idealWater: 21 },
+        paseo:     { prox: 40, confort: 45, agua: 15, idealWind: 15, idealWater: 18 },
+        deportiva: { prox: 25, confort: 50, agua: 25, idealWind: 28, idealWater: 19 }
       };
 
-      const STORAGE_KEY = "semaforo_playa_state_v1";
+      const STORAGE_KEY_SETTINGS = "semaforo_playa_real_settings_v1";
+      const STORAGE_KEY_CACHE = "semaforo_playa_real_cache_v1";
+      const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutos
 
       let state = {
+        apiKey: "",
         preset: "familiar",
+        origin: { name: "Sevilla", lat: 37.3891, lon: -5.9845, source: "Selector manual" },
         radiusKm: 180,
+        maxBeaches: 8,
         weights: { prox: 35, confort: 40, agua: 25 },
         onlyAptas: false,
-        sourceMode: "Simulado AEMET (demo)",
-        lastUpdate: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
-        beaches: clone(INITIAL_BEACHES),
-        prevScores: {},
-        prevReasons: {},
-        aemetKey: "",
-        aemetBeachId: "2105001"
+        cache: {}, // { [beachId]: { ts: number, parsed: object, rawDia: object, beachNameAemet: string } }
+        lastErrors: [],
+        lastUpdate: null,
+        isFetching: false
       };
 
-      function clone(obj) {
-        return JSON.parse(JSON.stringify(obj));
-      }
-
-      function loadState() {
+      /* ======================================================================
+         4. PERSISTENCIA EN LOCALSTORAGE
+         ====================================================================== */
+      function loadPersisted() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed, weights: { ...state.weights, ...(parsed.weights || {}) } };
+          const sRaw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+          if (sRaw) {
+            const s = JSON.parse(sRaw);
+            state.apiKey = s.apiKey || "";
+            state.preset = PRESETS[s.preset] ? s.preset : "familiar";
+            if (s.origin && typeof s.origin.lat === "number") state.origin = s.origin;
+            if (typeof s.radiusKm === "number") state.radiusKm = s.radiusKm;
+            if (typeof s.maxBeaches === "number") state.maxBeaches = s.maxBeaches;
+            if (s.weights) state.weights = s.weights;
+            state.onlyAptas = Boolean(s.onlyAptas);
+            state.lastUpdate = s.lastUpdate || null;
+          }
+          const cRaw = localStorage.getItem(STORAGE_KEY_CACHE);
+          if (cRaw) state.cache = JSON.parse(cRaw) || {};
         } catch (err) {
-          console.warn("No se pudo leer caché local:", err);
+          console.warn("Error leyendo localStorage:", err);
         }
       }
 
-      function saveState() {
+      function saveSettings() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({
+            apiKey: state.apiKey,
             preset: state.preset,
+            origin: state.origin,
             radiusKm: state.radiusKm,
+            maxBeaches: state.maxBeaches,
             weights: state.weights,
             onlyAptas: state.onlyAptas,
-            sourceMode: state.sourceMode,
-            lastUpdate: state.lastUpdate,
-            beaches: state.beaches,
-            prevScores: state.prevScores,
-            prevReasons: state.prevReasons,
-            aemetKey: state.aemetKey,
-            aemetBeachId: state.aemetBeachId
+            lastUpdate: state.lastUpdate
           }));
         } catch (err) {
-          console.warn("No se pudo guardar caché local:", err);
+          console.warn("Error guardando settings:", err);
+        }
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.cache));
+        } catch (err) {
+          console.warn("Error guardando caché:", err);
         }
       }
 
       /* ======================================================================
-         Motor de puntuación normalizada (0-100) + bloqueo duro + desempate
+         5. CÁLCULO DE DISTANCIA HAVERSINE
          ====================================================================== */
-      function normalizeWeights(w) {
-        const sum = Math.max(1, w.prox + w.confort + w.agua);
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLon = ((lon2 - lon1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+
+      function getCandidateBeaches() {
+        const withDist = BEACH_CATALOG.map((b) => {
+          const distKm = Math.round(haversineKm(state.origin.lat, state.origin.lon, b.lat, b.lon));
+          const driveMins = Math.round(((distKm * 1.25) / 85) * 60);
+          return { ...b, distKm, driveMins };
+        }).sort((a, b) => a.distKm - b.distKm);
+
+        const withinRadius = withDist.filter((b) => b.distKm <= state.radiusKm);
+        const pool = withinRadius.length > 0 ? withinRadius : withDist;
         return {
-          prox: w.prox / sum,
-          confort: w.confort / sum,
-          agua: w.agua / sum
+          candidates: pool.slice(0, state.maxBeaches),
+          fallbackUsed: withinRadius.length === 0
         };
       }
 
-      function scoreBeach(b, presetCfg, weightsNorm, radiusKm) {
-        const proxScore = clamp(100 - (b.distKm / Math.max(radiusKm, 50)) * 75, 5, 100);
-        const windDiff = Math.abs(b.wind - presetCfg.idealWind);
+      /* ======================================================================
+         6. PARSEO SEGURO DEL JSON REAL DE AEMET (prediccion.dia[0])
+         ====================================================================== */
+      function extractText(node, fallback = "Sin dato") {
+        if (!node) return fallback;
+        if (typeof node === "string") return node;
+        return node.descripcion1 || node.desc || node.valor1 || fallback;
+      }
+
+      function extractNumber(node) {
+        if (node === null || node === undefined) return null;
+        if (typeof node === "number" && !Number.isNaN(node)) return node;
+        if (typeof node === "string") {
+          const m = node.match(/-?\d+(\.\d+)?/);
+          return m ? Number(m[0]) : null;
+        }
+        const candidate = node.valor1 ?? node.valor ?? null;
+        if (candidate !== null && candidate !== undefined && candidate !== "") {
+          const num = Number(candidate);
+          return Number.isNaN(num) ? null : num;
+        }
+        return null;
+      }
+
+      function windDescToKmh(desc) {
+        const d = String(desc || "").toLowerCase();
+        if (d.includes("muy fuerte") || d.includes("huracan") || d.includes("temporal")) return 52;
+        if (d.includes("fuerte")) return 38;
+        if (d.includes("moderado")) return 24;
+        if (d.includes("flojo") || d.includes("débil") || d.includes("debil")) return 11;
+        if (d.includes("calma")) return 4;
+        const m = d.match(/(\d+)/);
+        return m ? Number(m[1]) : 15;
+      }
+
+      function parseAemetPlaya(payload) {
+        const root = Array.isArray(payload) ? payload[0] : payload;
+        const dia = root?.prediccion?.dia?.[0] || {};
+        const estadoCielo = extractText(dia.estadoCielo, "Sin dato");
+        const vientoDesc = extractText(dia.viento, "Sin dato");
+        const oleajeDesc = extractText(dia.oleaje, "Sin dato");
+        const sTermicaDesc = extractText(dia.sTermica, "Sin dato");
+        const tMax = extractNumber(dia.tMaxima);
+        const tAgua = extractNumber(dia.tAgua);
+        const uvMax = extractNumber(dia.uvMax);
+        const windKmh = windDescToKmh(vientoDesc);
+
+        const oleajeLow = oleajeDesc.toLowerCase();
+        const isRoughSea =
+          oleajeLow.includes("fuerte marejada") ||
+          oleajeLow.includes("gruesa") ||
+          oleajeLow.includes("muy gruesa") ||
+          oleajeLow.includes("arbolada");
+
+        return {
+          beachNameAemet: root?.nombre || null,
+          fecha: dia?.fecha || null,
+          estadoCielo,
+          vientoDesc,
+          windKmh,
+          oleajeDesc,
+          isRoughSea,
+          sTermicaDesc,
+          tMax,
+          tAgua,
+          uvMax
+        };
+      }
+
+      /* ======================================================================
+         7. CONSULTA SECUENCIAL REAL A AEMET CON CACHÉ DE 30 MINUTOS
+         ====================================================================== */
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function fetchSingleBeachAemet(beachId, apiKey) {
+        const metaUrl = `https://opendata.aemet.es/opendata/api/prediccion/especifica/playa/${encodeURIComponent(beachId)}`;
+        const metaRes = await fetch(metaUrl, {
+          headers: { api_key: apiKey }
+        });
+
+        if (metaRes.status === 401) throw new Error("API Key inválida o no autorizada (HTTP 401)");
+        if (metaRes.status === 429) throw new Error("Límite de peticiones alcanzado en AEMET (HTTP 429)");
+        if (metaRes.status === 404) throw new Error(`Playa ID ${beachId} no encontrada (HTTP 404)`);
+        if (!metaRes.ok) throw new Error(`Error HTTP ${metaRes.status} obteniendo metadatos`);
+
+        const meta = await metaRes.json();
+        if (meta.estado && meta.estado !== 200) {
+          throw new Error(meta.descripcion || `AEMET estado ${meta.estado}`);
+        }
+        if (!meta.datos) {
+          throw new Error("Respuesta de AEMET sin URL de datos");
+        }
+
+        const dataRes = await fetch(meta.datos);
+        if (!dataRes.ok) throw new Error(`Error HTTP ${dataRes.status} descargando JSON de datos`);
+        const payload = await dataRes.json();
+        return parseAemetPlaya(payload);
+      }
+
+      async function runAemetQueue(forceRefresh = false) {
+        if (state.isFetching) return;
+        const apiKey = state.apiKey.trim();
+        if (!apiKey) {
+          setStatus("Sin API Key", "badge-warn");
+          render();
+          return;
+        }
+
+        const { candidates, fallbackUsed } = getCandidateBeaches();
+        state.isFetching = true;
+        state.lastErrors = [];
+        const progressBanner = document.getElementById("progressBanner");
+        const progressText = document.getElementById("progressText");
+        const progressPct = document.getElementById("progressPct");
+        const progressFill = document.getElementById("progressFill");
+
+        progressBanner.classList.remove("hidden");
+        setStatus("Consultando AEMET...", "badge-neutral");
+
+        const now = Date.now();
+        let fetchedCount = 0;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const b = candidates[i];
+          const pct = Math.round(((i + 1) / candidates.length) * 100);
+          progressText.textContent = `Consultando playa ${i + 1} de ${candidates.length}: ${b.name}...`;
+          progressPct.textContent = `${pct}%`;
+          progressFill.style.width = `${pct}%`;
+
+          const cached = state.cache[b.id];
+          const isCacheFresh = cached && (now - cached.ts < CACHE_TTL_MS);
+
+          if (!forceRefresh && isCacheFresh) {
+            continue;
+          }
+
+          try {
+            const parsed = await fetchSingleBeachAemet(b.id, apiKey);
+            state.cache[b.id] = {
+              ts: Date.now(),
+              parsed
+            };
+            fetchedCount++;
+            saveCache();
+          } catch (err) {
+            state.lastErrors.push(`${b.name} (${b.id}): ${err.message}`);
+          }
+
+          // Pausa secuencial para respetar el límite de peticiones de AEMET
+          if (i < candidates.length - 1) {
+            await sleep(260);
+          }
+        }
+
+        state.isFetching = false;
+        state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+        saveSettings();
+        progressBanner.classList.add("hidden");
+
+        if (fetchedCount > 0) {
+          setStatus("Datos reales · AEMET en vivo", "badge-ok");
+        } else if (state.lastErrors.length > 0 && candidates.every((c) => !state.cache[c.id])) {
+          setStatus("Error al consultar AEMET", "badge-bad");
+        } else {
+          setStatus("Datos reales · Caché 30m", "badge-ok");
+        }
+
+        if (fallbackUsed) {
+          state.lastErrors.unshift(`Ninguna playa estaba dentro de ${state.radiusKm} km; se muestran las ${candidates.length} más cercanas de España.`);
+        }
+
+        render();
+      }
+
+      /* ======================================================================
+         8. MOTOR DE PUNTUACIÓN (0-100) Y BLOQUEOS
+         ====================================================================== */
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function normalizeWeights(w) {
+        const sum = Math.max(1, w.prox + w.confort + w.agua);
+        return { prox: w.prox / sum, confort: w.confort / sum, agua: w.agua / sum };
+      }
+
+      function scoreBeach(beach, cacheEntry) {
+        const presetCfg = PRESETS[state.preset] || PRESETS.familiar;
+        const wNorm = normalizeWeights(state.weights);
+        const p = cacheEntry.parsed;
+
+        const proxScore = clamp(100 - (beach.distKm / Math.max(state.radiusKm, 60)) * 70, 5, 100);
+        const windDiff = Math.abs(p.windKmh - presetCfg.idealWind);
         const windScore = clamp(100 - windDiff * 2.2, 0, 100);
-        const airScore = clamp(100 - Math.abs(b.air - 24) * 5.5, 20, 100);
+        const airVal = p.tMax !== null ? p.tMax : 22;
+        const airScore = clamp(100 - Math.abs(airVal - 24) * 5, 15, 100);
         const confortScore = windScore * 0.72 + airScore * 0.28;
 
-        const waterScore = clamp(100 - Math.abs(b.water - presetCfg.idealWater) * 8.5, 15, 100);
-        const uvPenalty = b.uv >= 9 ? 18 : b.uv >= 8 ? 8 : 0;
+        const waterVal = p.tAgua !== null ? p.tAgua : 19;
+        const waterScore = clamp(100 - Math.abs(waterVal - presetCfg.idealWater) * 8, 10, 100);
+        const uvPenalty = p.uvMax !== null ? (p.uvMax >= 9 ? 18 : p.uvMax >= 8 ? 8 : 0) : 0;
         const aguaScore = clamp(waterScore - uvPenalty, 0, 100);
 
         let rawScore = Math.round(
-          proxScore * weightsNorm.prox +
-          confortScore * weightsNorm.confort +
-          aguaScore * weightsNorm.agua
+          proxScore * wNorm.prox +
+          confortScore * wNorm.confort +
+          aguaScore * wNorm.agua
         );
 
-        const blocked = Boolean(b.warning || b.wind >= 42);
+        const blocked = p.windKmh >= 42 || p.isRoughSea;
         if (blocked) {
           rawScore = Math.min(rawScore, 34);
         }
 
-        const prev = state.prevScores[b.id];
-        const delta = typeof prev === "number" ? rawScore - prev : 0;
-
         return {
-          ...b,
-          blocked,
+          ...beach,
+          name: p.beachNameAemet ? `${p.beachNameAemet}` : beach.name,
+          aemet: p,
+          cachedTs: cacheEntry.ts,
           score: rawScore,
-          delta,
+          blocked,
           breakdown: {
             prox: Math.round(proxScore),
             confort: Math.round(confortScore),
             agua: Math.round(aguaScore),
             viento: Math.round(windScore)
-          },
-          driveMins: Math.round((b.distKm / b.avgKmh) * 60)
+          }
         };
       }
 
-      function clamp(n, min, max) {
-        return Math.max(min, Math.min(max, n));
-      }
-
-      function buildTieBreaker(item, index, all) {
+      function buildReason(item, index, list) {
         if (item.blocked) {
-          return item.warning
-            ? "ABORTAR / NO RECOMENDADO: aviso costero activo en parte AEMET."
-            : `ABORTAR / NO RECOMENDADO: racha extrema de ${item.wind} km/h.`;
+          return item.aemet.isRoughSea
+            ? `NO APTA: oleaje adverso (${item.aemet.oleajeDesc}).`
+            : `NO APTA: viento fuerte (${item.aemet.vientoDesc}).`;
         }
-        if (index === 0 && all[1] && !all[1].blocked) {
-          const runner = all[1];
-          const kmDiff = runner.distKm - item.distKm;
-          const windDiff = runner.wind - item.wind;
-          if (kmDiff >= 15 && windDiff >= 3) return `Gana por ${kmDiff} km menos y ${windDiff} km/h menos de viento.`;
-          if (kmDiff >= 20) return `Gana por ${kmDiff} km menos de carretera respecto a ${runner.name}.`;
-          if (windDiff >= 5) return `Gana por viento más flojo (${item.wind} km/h frente a ${runner.wind}).`;
-          return `Mejor equilibrio global (${item.score}/100) en tu radio.`;
+        if (index === 0 && list[1] && !list[1].blocked) {
+          const r = list[1];
+          const kmDiff = r.distKm - item.distKm;
+          const windDiff = r.aemet.windKmh - item.aemet.windKmh;
+          if (kmDiff >= 15 && windDiff >= 4) return `Gana por ${kmDiff} km menos y viento más suave.`;
+          if (kmDiff >= 20) return `Gana por estar ${kmDiff} km más cerca que ${r.name}.`;
+          if (windDiff >= 6) return `Gana por mejor viento (${item.aemet.vientoDesc}).`;
+          return `Mejor equilibrio global (${item.score}/100) dentro de tu radio.`;
         }
-        if (item.delta >= 5) return `Mejora +${item.delta} pts en el último parte (viento ${item.wind} km/h).`;
-        if (item.delta <= -5) return `Retrocede ${item.delta} pts por cambio de condiciones.`;
-        return `${item.note} · ${item.state.toLowerCase()}.`;
+        return `${item.aemet.estadoCielo} · ${item.aemet.sTermicaDesc}.`;
       }
 
       /* ======================================================================
-         Simulación de deltas AEMET (última hora)
+         9. RENDERIZADO DE UI (SIN DATOS SIMULADOS)
          ====================================================================== */
-      function simulateAemetDelta() {
-        const prevMap = {};
-        state.beaches.forEach((b) => { prevMap[b.id] = computeRawPreview(b); });
-        state.prevScores = prevMap;
-
-        state.beaches = state.beaches.map((b) => {
-          const windDelta = randInt(-10, 10);
-          const airDelta = randInt(-2, 2);
-          const waterDelta = randInt(-1, 1);
-          const nextWind = clamp(b.wind + windDelta, 4, 62);
-          const nextWarning = nextWind >= 44 ? true : (nextWind <= 30 ? false : (Math.random() < 0.12 ? !b.warning : b.warning));
-          const nextState = nextWarning
-            ? "Aviso costero"
-            : nextWind >= 28
-              ? "Viento moderado"
-              : airDelta > 0
-                ? "Soleado"
-                : "Intervalos";
-
-          return {
-            ...b,
-            wind: nextWind,
-            air: clamp(b.air + airDelta, 15, 36),
-            water: clamp(b.water + waterDelta, 13, 27),
-            warning: nextWarning,
-            state: nextState
-          };
-        });
-
-        state.sourceMode = "Simulado AEMET (delta)";
-        state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        saveState();
-        render();
+      function setStatus(text, badgeClass) {
+        const pill = document.getElementById("statusPill");
+        pill.textContent = text;
+        pill.className = `px-2.5 py-0.5 rounded-full font-semibold ${badgeClass}`;
       }
 
-      function computeRawPreview(b) {
-        const presetCfg = PRESETS[state.preset] || PRESETS.familiar;
-        const wNorm = normalizeWeights(state.weights);
-        return scoreBeach(b, presetCfg, wNorm, state.radiusKm).score;
+      function renderCityOptions() {
+        const select = document.getElementById("citySelect");
+        select.innerHTML = SPAIN_CITIES.map((c) => {
+          const selected = c.name === state.origin.name ? "selected" : "";
+          return `<option value="${escapeHtml(c.name)}" ${selected}>${escapeHtml(c.name)}</option>`;
+        }).join("");
       }
 
-      function randInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-
-      /* ======================================================================
-         Integración opcional AEMET OpenData con fallback
-         ====================================================================== */
-      async function fetchAemetLive() {
-        const statusEl = document.getElementById("aemetStatus");
-        const key = document.getElementById("aemetKeyInput").value.trim();
-        const beachId = (document.getElementById("aemetBeachId").value.trim() || "2105001");
-        state.aemetKey = key;
-        state.aemetBeachId = beachId;
-        saveState();
-
-        if (!key) {
-          statusEl.textContent = "Introduce una API Key de AEMET OpenData para consultar en vivo. Se mantiene el modo simulado.";
-          return;
-        }
-
-        statusEl.textContent = `Consultando AEMET OpenData para playa ${beachId}...`;
-        try {
-          const url = `https://opendata.aemet.es/opendata/api/prediccion/especifica/playa/${encodeURIComponent(beachId)}/?api_key=${encodeURIComponent(key)}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const meta = await res.json();
-          if (!meta || !meta.datos) throw new Error("Respuesta sin campo datos");
-
-          const dataRes = await fetch(meta.datos);
-          if (!dataRes.ok) throw new Error(`HTTP datos ${dataRes.status}`);
-          const payload = await dataRes.json();
-          const first = Array.isArray(payload) ? payload[0] : null;
-          const tempAgua = Number(first?.tAgua?.valor1) || 19;
-          const tempMax = Number(first?.tMaxima?.valor1) || 24;
-
-          const prevMap = {};
-          state.beaches.forEach((b) => { prevMap[b.id] = computeRawPreview(b); });
-          state.prevScores = prevMap;
-
-          state.beaches = state.beaches.map((b, i) => i === 0 ? {
-            ...b,
-            name: first?.nombre ? `${first.nombre} (AEMET)` : b.name,
-            water: tempAgua,
-            air: tempMax,
-            state: "Parte AEMET vivo"
-          } : b);
-
-          state.sourceMode = "Caché local · AEMET";
-          state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-          saveState();
-          statusEl.textContent = `Actualizado desde AEMET (${first?.nombre || beachId}): agua ${tempAgua}°C, máx ${tempMax}°C.`;
-          render();
-        } catch (err) {
-          state.sourceMode = "Caché local";
-          saveState();
-          statusEl.textContent = `Fallback a caché/demo (${err.message}). Habitual por CORS o límite de tasa en navegador.`;
-          render();
-        }
-      }
-
-      /* ======================================================================
-         Renderizado
-         ====================================================================== */
       function render() {
-        const presetCfg = PRESETS[state.preset] || PRESETS.familiar;
-        const wNorm = normalizeWeights(state.weights);
-
         // Sincronizar controles
-        document.querySelectorAll("[data-preset]").forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.preset === state.preset));
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          const active = btn.dataset.preset === state.preset;
+          btn.className = active
+            ? "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0f2533] shadow-sm transition cursor-pointer"
+            : "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#526a7a] hover:text-[#0f2533] transition cursor-pointer";
         });
+
+        document.getElementById("apiKeyInput").value = state.apiKey;
         document.getElementById("radiusRange").value = state.radiusKm;
         document.getElementById("radiusVal").textContent = `${state.radiusKm} km`;
+        document.getElementById("maxBeachesSelect").value = String(state.maxBeaches);
         document.getElementById("wProx").value = state.weights.prox;
         document.getElementById("wProxVal").textContent = `${state.weights.prox}%`;
         document.getElementById("wConfort").value = state.weights.confort;
@@ -870,18 +803,28 @@
         document.getElementById("wAgua").value = state.weights.agua;
         document.getElementById("wAguaVal").textContent = `${state.weights.agua}%`;
         document.getElementById("onlyAptasToggle").checked = state.onlyAptas;
-        document.getElementById("aemetKeyInput").value = state.aemetKey || "";
-        document.getElementById("aemetBeachId").value = state.aemetBeachId || "2105001";
+        document.getElementById("lastUpdateText").textContent = `Última consulta: ${state.lastUpdate || "—"}`;
 
-        document.getElementById("lastUpdate").textContent = `Actualizado: ${state.lastUpdate}`;
-        const badge = document.getElementById("sourceBadge");
-        badge.textContent = state.sourceMode;
-        badge.className = "badge " + (state.sourceMode.includes("delta") ? "ok" : state.sourceMode.includes("Caché") ? "ok" : "warn");
+        const cacheCount = Object.keys(state.cache).length;
+        document.getElementById("cacheSummary").textContent = `${cacheCount} playa${cacheCount === 1 ? "" : "s"} en caché`;
+        document.getElementById("originInfo").textContent =
+          `Origen actual: ${state.origin.name} (${state.origin.lat.toFixed(3)}, ${state.origin.lon.toFixed(3)}) · ${state.origin.source}`;
 
-        // Filtrar por radio y calcular ranking
-        const inRadius = state.beaches
-          .filter((b) => b.distKm <= state.radiusKm)
-          .map((b) => scoreBeach(b, presetCfg, wNorm, state.radiusKm))
+        // Errores
+        const errorBanner = document.getElementById("errorBanner");
+        const errorList = document.getElementById("errorList");
+        if (state.lastErrors.length > 0) {
+          errorList.innerHTML = state.lastErrors.map((e) => `<li>${escapeHtml(e)}</li>`).join("");
+          errorBanner.classList.remove("hidden");
+        } else {
+          errorBanner.classList.add("hidden");
+        }
+
+        // Construir ranking solo con playas que tengan caché REAL de AEMET
+        const { candidates } = getCandidateBeaches();
+        const scored = candidates
+          .filter((b) => Boolean(state.cache[b.id]))
+          .map((b) => scoreBeach(b, state.cache[b.id]))
           .filter((b) => (state.onlyAptas ? !b.blocked : true))
           .sort((a, b) => {
             if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
@@ -889,52 +832,98 @@
             return a.distKm - b.distKm;
           });
 
-        const ranked = inRadius.map((item, idx) => ({
+        const ranked = scored.map((item, idx) => ({
           ...item,
           rank: idx + 1,
-          reason: buildTieBreaker(item, idx, inRadius)
+          reason: buildReason(item, idx, scored)
         }));
 
-        renderHero(ranked.slice(0, 3));
+        renderHero(ranked.slice(0, 3), candidates.length);
         renderTable(ranked);
       }
 
-      function renderHero(top3) {
+      function renderHero(top3, totalCandidates) {
         const grid = document.getElementById("heroGrid");
-        if (!top3.length) {
-          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No hay playas que cumplan el radio o el filtro "Solo aptas". Amplía el radio o desactiva el bloqueo.</div>`;
+
+        if (!state.apiKey.trim()) {
+          grid.innerHTML = `
+            <div class="md:col-span-3 card p-8 text-center space-y-2">
+              <div class="text-2xl">🔑</div>
+              <h3 class="font-bold text-base">Introduce tu API Key de AEMET OpenData</h3>
+              <p class="text-sm text-[#526a7a] max-w-xl mx-auto">
+                Esta aplicación no usa datos simulados. Pega tu clave en el panel superior y pulsa
+                <strong>Guardar y consultar</strong> para obtener las ${totalCandidates} playas más cercanas a <strong>${escapeHtml(state.origin.name)}</strong>.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        if (top3.length === 0) {
+          grid.innerHTML = `
+            <div class="md:col-span-3 card p-8 text-center space-y-2">
+              <div class="text-2xl">🌊</div>
+              <h3 class="font-bold text-base">Sin datos reales cargados todavía</h3>
+              <p class="text-sm text-[#526a7a] max-w-xl mx-auto">
+                Pulsa <strong>Guardar y consultar</strong> o <strong>Forzar actualización</strong> para consultar las playas cercanas a tu ubicación en tiempo real.
+                Si ya lo intentaste, revisa el panel de incidencias superior (posible límite 429, API Key inválida o bloqueo CORS).
+              </p>
+            </div>
+          `;
           return;
         }
 
         grid.innerHTML = top3.map((b) => {
-          const deltaLabel = b.delta === 0 ? "0 pts" : (b.delta > 0 ? `+${b.delta} pts` : `${b.delta} pts`);
-          const deltaClass = b.delta > 0 ? "ok" : b.delta < 0 ? "bad" : "";
-          const stateBadge = b.blocked
-            ? `<span class="badge bad">ABORTAR / NO RECOMENDADO</span>`
-            : b.score >= 72
-              ? `<span class="badge ok">APTA · ${escapeHtml(b.state)}</span>`
-              : `<span class="badge warn">JUSTA · ${escapeHtml(b.state)}</span>`;
+          const badgeHtml = b.blocked
+            ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold badge-bad">NO APTA</span>`
+            : b.score >= 70
+              ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold badge-ok">APTA · ${escapeHtml(b.aemet.estadoCielo)}</span>`
+              : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold badge-warn">PRECAUCIÓN · ${escapeHtml(b.aemet.estadoCielo)}</span>`;
+
+          const cardBorder = b.blocked
+            ? "border-[#f3b2b2]"
+            : b.rank === 1
+              ? "border-[#0b6e8a] ring-1 ring-[#0b6e8a]/25"
+              : "border-[#d5e2e9]";
 
           return `
-            <article class="hero-card rank-${b.rank} ${b.blocked ? "blocked" : ""}">
-              <div class="hero-top">
+            <article class="card p-5 flex flex-col gap-3 ${cardBorder}">
+              <div class="flex items-start justify-between gap-3">
                 <div>
-                  <div class="rank-pill">#${b.rank} · ${escapeHtml(b.zone)}</div>
-                  <h3 class="hero-title">${escapeHtml(b.name)}</h3>
-                  <div class="hero-sub">${b.distKm} km · ~${formatDuration(b.driveMins)} en coche</div>
+                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0b6e8a]">
+                    #${b.rank} · ${escapeHtml(b.province)} · ${escapeHtml(b.coast)}
+                  </div>
+                  <h3 class="text-lg font-extrabold leading-tight mt-0.5">${escapeHtml(b.name)}</h3>
+                  <div class="text-xs text-[#526a7a] mt-0.5">
+                    ${b.distKm} km · ~${formatDuration(b.driveMins)} en coche
+                  </div>
                 </div>
-                <div class="score-box">
-                  <div class="score-num">${b.score}</div>
-                  <div class="score-delta ${deltaClass}">${deltaLabel}</div>
+                <div class="text-right shrink-0">
+                  <div class="text-3xl font-extrabold leading-none text-[#0f2533]">${b.score}</div>
+                  <div class="text-[10px] font-semibold text-[#526a7a] mt-0.5">/ 100</div>
                 </div>
               </div>
-              <div>${stateBadge}</div>
-              <div class="kpi-grid">
-                <div class="kpi"><span>Agua / Aire</span><strong>${b.water}° / ${b.air}°</strong></div>
-                <div class="kpi"><span>Viento</span><strong>${b.wind} km/h ${escapeHtml(b.windDir)}</strong></div>
-                <div class="kpi"><span>Índice UV</span><strong>UV ${b.uv}</strong></div>
+
+              <div>${badgeHtml}</div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="bg-[#f3f8fa] rounded-lg p-2">
+                  <span class="block text-[#526a7a] text-[10px]">Agua / Máx</span>
+                  <strong class="text-[#0f2533]">${fmtTemp(b.aemet.tAgua)} / ${fmtTemp(b.aemet.tMax)}</strong>
+                </div>
+                <div class="bg-[#f3f8fa] rounded-lg p-2">
+                  <span class="block text-[#526a7a] text-[10px]">Viento</span>
+                  <strong class="text-[#0f2533]">${escapeHtml(b.aemet.vientoDesc)}</strong>
+                </div>
+                <div class="bg-[#f3f8fa] rounded-lg p-2">
+                  <span class="block text-[#526a7a] text-[10px]">UV máx</span>
+                  <strong class="text-[#0f2533]">${b.aemet.uvMax !== null ? "UV " + b.aemet.uvMax : "—"}</strong>
+                </div>
               </div>
-              <div class="tiebreaker">${escapeHtml(b.reason)}</div>
+
+              <div class="text-xs font-semibold px-3 py-2 rounded-lg ${b.blocked ? "bg-[#fdecec] text-[#9c1c1c] border-l-4 border-[#9c1c1c]" : "bg-[#f0f7fa] text-[#0f2533] border-l-4 border-[#0b6e8a]"}">
+                ${escapeHtml(b.reason)}
+              </div>
             </article>
           `;
         }).join("");
@@ -942,73 +931,92 @@
 
       function renderTable(ranked) {
         const tbody = document.getElementById("tableBody");
-        if (!ranked.length) {
-          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:1.25rem;">Sin resultados para los filtros actuales.</td></tr>`;
+        if (ranked.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-4 py-8 text-center text-xs text-[#526a7a]">
+                No hay filas de AEMET cargadas para los filtros actuales.
+              </td>
+            </tr>
+          `;
           return;
         }
 
         tbody.innerHTML = ranked.map((b) => {
-          const deltaText = b.delta === 0 ? "—" : (b.delta > 0 ? `+${b.delta}` : `${b.delta}`);
-          const statusHtml = b.blocked
-            ? `<span class="badge bad">Bloqueada</span>`
-            : `<span class="badge ok">Apta</span>`;
+          const statusBadge = b.blocked
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold badge-bad">No apta</span>`
+            : b.score >= 70
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold badge-ok">Apta</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs font-bold badge-warn">Precaución</span>`;
+
+          const cacheTime = new Date(b.cachedTs).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
           return `
-            <tr class="main-row" data-detail="detail-${b.id}" tabindex="0" aria-expanded="false">
-              <td><strong>#${b.rank}</strong></td>
-              <td><strong>${escapeHtml(b.name)}</strong><div style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(b.zone)}</div></td>
-              <td>${statusHtml}</td>
-              <td><strong>${b.score}</strong>/100</td>
-              <td>${deltaText}</td>
-              <td>${b.distKm} km <span style="color:var(--ink-muted);">(${formatDuration(b.driveMins)})</span></td>
-              <td>${b.wind} km/h ${escapeHtml(b.windDir)}</td>
-              <td>${b.water}° / ${b.air}°</td>
-              <td>UV ${b.uv}</td>
+            <tr class="main-row hover:bg-[#f6fafc] cursor-pointer transition" data-detail="det-${b.id}">
+              <td class="px-4 py-3 font-extrabold text-[#0b6e8a]">#${b.rank}</td>
+              <td class="px-4 py-3">
+                <div class="font-bold text-[#0f2533]">${escapeHtml(b.name)}</div>
+                <div class="text-xs text-[#526a7a]">${escapeHtml(b.province)} · ID ${b.id}</div>
+              </td>
+              <td class="px-4 py-3">${statusBadge}</td>
+              <td class="px-4 py-3 font-extrabold">${b.score}/100</td>
+              <td class="px-4 py-3 whitespace-nowrap">${b.distKm} km <span class="text-xs text-[#526a7a]">(${formatDuration(b.driveMins)})</span></td>
+              <td class="px-4 py-3 text-xs">
+                <div><strong>Viento:</strong> ${escapeHtml(b.aemet.vientoDesc)}</div>
+                <div class="text-[#526a7a]"><strong>Oleaje:</strong> ${escapeHtml(b.aemet.oleajeDesc)}</div>
+              </td>
+              <td class="px-4 py-3 font-semibold">${fmtTemp(b.aemet.tAgua)} / ${fmtTemp(b.aemet.tMax)}</td>
+              <td class="px-4 py-3">${b.aemet.uvMax !== null ? "UV " + b.aemet.uvMax : "—"}</td>
             </tr>
-            <tr class="detail-row" id="detail-${b.id}">
-              <td colspan="9">
-                <div class="breakdown">
-                  ${barItem("Proximidad normalizada", b.breakdown.prox)}
-                  ${barItem("Confort / viento", b.breakdown.confort)}
-                  ${barItem("Agua y UV", b.breakdown.agua)}
-                  ${barItem("Estabilidad de racha", b.breakdown.viento)}
+            <tr class="detail-row bg-[#f7fafc]" id="det-${b.id}">
+              <td colspan="8" class="px-4 py-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+                  ${barHtml("Proximidad", b.breakdown.prox)}
+                  ${barHtml("Confort / viento", b.breakdown.confort)}
+                  ${barHtml("Agua / UV", b.breakdown.agua)}
+                  ${barHtml("Estabilidad viento", b.breakdown.viento)}
                 </div>
-                <div style="margin-top:0.55rem;font-size:0.82rem;color:var(--ink-muted);">${escapeHtml(b.reason)}</div>
+                <div class="text-xs text-[#526a7a] flex flex-wrap gap-x-4 gap-y-1">
+                  <span><strong>Cielo AEMET:</strong> ${escapeHtml(b.aemet.estadoCielo)}</span>
+                  <span><strong>Sensación térmica:</strong> ${escapeHtml(b.aemet.sTermicaDesc)}</span>
+                  <span><strong>Fecha parte:</strong> ${escapeHtml(b.aemet.fecha || "Hoy")}</span>
+                  <span><strong>Descargado:</strong> ${cacheTime}</span>
+                </div>
               </td>
             </tr>
           `;
         }).join("");
 
         tbody.querySelectorAll("tr.main-row").forEach((row) => {
-          const toggle = () => {
-            const target = document.getElementById(row.dataset.detail);
-            if (!target) return;
-            const open = target.classList.toggle("open");
-            row.setAttribute("aria-expanded", String(open));
-          };
-          row.addEventListener("click", toggle);
-          row.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              toggle();
-            }
+          row.addEventListener("click", () => {
+            const det = document.getElementById(row.dataset.detail);
+            if (det) det.classList.toggle("open");
           });
         });
       }
 
-      function barItem(label, val) {
+      function barHtml(label, val) {
         return `
-          <div class="bar-item">
-            <span><span>${label}</span><strong>${val}/100</strong></span>
-            <div class="bar-track"><div class="bar-fill" style="width:${val}%;"></div></div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#526a7a]">${label}</span>
+              <strong class="text-[#0f2533]">${val}/100</strong>
+            </div>
+            <div class="h-2 rounded-full bg-[#dce7ee] overflow-hidden">
+              <div class="h-full bg-[#0b6e8a] rounded-full" style="width:${val}%"></div>
+            </div>
           </div>
         `;
+      }
+
+      function fmtTemp(v) {
+        return v !== null && v !== undefined ? `${v}°` : "—";
       }
 
       function formatDuration(mins) {
         const h = Math.floor(mins / 60);
         const m = mins % 60;
-        return h ? `${h}h ${m}m` : `${m}m`;
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
       }
 
       function escapeHtml(str) {
@@ -1020,53 +1028,134 @@
       }
 
       /* ======================================================================
-         Eventos
+         10. EVENTOS DE INTERFAZ Y GEOLOCALIZACIÓN
          ====================================================================== */
-      document.querySelectorAll("[data-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = btn.dataset.preset;
-          state.preset = p;
-          const cfg = PRESETS[p];
-          state.weights = { prox: cfg.prox, confort: cfg.confort, agua: cfg.agua };
-          saveState();
+      function bindEvents() {
+        // Cajón API Key
+        const drawerBody = document.getElementById("apiDrawerBody");
+        const chevron = document.getElementById("apiChevron");
+        document.getElementById("toggleApiDrawer").addEventListener("click", () => {
+          const hidden = drawerBody.classList.toggle("hidden");
+          chevron.classList.toggle("rotate-90", !hidden);
+        });
+
+        document.getElementById("saveAndFetchBtn").addEventListener("click", () => {
+          state.apiKey = document.getElementById("apiKeyInput").value.trim();
+          saveSettings();
+          runAemetQueue(false);
+        });
+
+        document.getElementById("forceRefreshBtn").addEventListener("click", () => {
+          state.apiKey = document.getElementById("apiKeyInput").value.trim();
+          saveSettings();
+          runAemetQueue(true);
+        });
+
+        document.getElementById("clearCacheBtn").addEventListener("click", () => {
+          state.cache = {};
+          state.lastErrors = [];
+          saveCache();
+          setStatus(state.apiKey ? "Caché limpiada" : "Sin API Key", "badge-neutral");
           render();
         });
-      });
 
-      document.getElementById("radiusRange").addEventListener("input", (e) => {
-        state.radiusKm = Number(e.target.value);
-        saveState();
-        render();
-      });
-
-      ["wProx", "wConfort", "wAgua"].forEach((id, idx) => {
-        const key = idx === 0 ? "prox" : idx === 1 ? "confort" : "agua";
-        document.getElementById(id).addEventListener("input", (e) => {
-          state.weights[key] = Number(e.target.value);
-          saveState();
+        document.getElementById("closeErrorBanner").addEventListener("click", () => {
+          state.lastErrors = [];
           render();
         });
-      });
 
-      document.getElementById("onlyAptasToggle").addEventListener("change", (e) => {
-        state.onlyAptas = e.target.checked;
-        saveState();
-        render();
-      });
+        // GPS Geolocation
+        document.getElementById("gpsBtn").addEventListener("click", () => {
+          if (!navigator.geolocation) {
+            state.lastErrors = ["Tu navegador no soporta geolocalización GPS. Selecciona una ciudad manualmente."];
+            render();
+            return;
+          }
+          setStatus("Obteniendo GPS...", "badge-neutral");
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              state.origin = {
+                name: "Mi ubicación GPS",
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+                source: `GPS (±${Math.round(pos.coords.accuracy)} m)`
+              };
+              saveSettings();
+              render();
+              if (state.apiKey.trim()) runAemetQueue(false);
+            },
+            (err) => {
+              state.lastErrors = [`No se pudo obtener el GPS (${err.message}). Puedes usar el selector manual de ciudad.`];
+              setStatus(state.apiKey ? "Datos reales · Caché 30m" : "Sin API Key", "badge-warn");
+              render();
+            },
+            { enableHighAccuracy: false, timeout: 10000 }
+          );
+        });
 
-      document.getElementById("simulateDeltaBtn").addEventListener("click", simulateAemetDelta);
-      document.getElementById("fetchAemetBtn").addEventListener("click", fetchAemetLive);
+        // Ciudad manual
+        document.getElementById("citySelect").addEventListener("change", (e) => {
+          const city = SPAIN_CITIES.find((c) => c.name === e.target.value);
+          if (!city) return;
+          state.origin = { name: city.name, lat: city.lat, lon: city.lon, source: "Selector manual" };
+          saveSettings();
+          render();
+          if (state.apiKey.trim()) runAemetQueue(false);
+        });
 
-      document.getElementById("resetDemoBtn").addEventListener("click", () => {
-        state.beaches = clone(INITIAL_BEACHES);
-        state.prevScores = {};
-        state.sourceMode = "Simulado AEMET (demo)";
-        state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-        saveState();
-        render();
-      });
+        // Perfiles
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = btn.dataset.preset;
+            state.preset = p;
+            state.weights = { prox: PRESETS[p].prox, confort: PRESETS[p].confort, agua: PRESETS[p].agua };
+            saveSettings();
+            render();
+          });
+        });
 
-      loadState();
+        // Sliders
+        document.getElementById("radiusRange").addEventListener("input", (e) => {
+          state.radiusKm = Number(e.target.value);
+          saveSettings();
+          render();
+        });
+
+        document.getElementById("maxBeachesSelect").addEventListener("change", (e) => {
+          state.maxBeaches = Number(e.target.value);
+          saveSettings();
+          render();
+        });
+
+        ["wProx", "wConfort", "wAgua"].forEach((id, idx) => {
+          const key = idx === 0 ? "prox" : idx === 1 ? "confort" : "agua";
+          document.getElementById(id).addEventListener("input", (e) => {
+            state.weights[key] = Number(e.target.value);
+            saveSettings();
+            render();
+          });
+        });
+
+        document.getElementById("onlyAptasToggle").addEventListener("change", (e) => {
+          state.onlyAptas = e.target.checked;
+          saveSettings();
+          render();
+        });
+      }
+
+      /* ======================================================================
+         INICIO
+         ====================================================================== */
+      loadPersisted();
+      renderCityOptions();
+      bindEvents();
+
+      if (state.apiKey && Object.keys(state.cache).length > 0) {
+        setStatus("Datos reales · Caché 30m", "badge-ok");
+      } else if (state.apiKey) {
+        setStatus("API Key lista · Pulsa consultar", "badge-neutral");
+      }
+
       render();
     })();
   </script>
