@@ -647,10 +647,13 @@
       const limit = Number($("limitSelect").value);
 
       const candidates = BEACHES
-        .map((b) => ({ ...b, distKm: haversineKm(state.origin.lat, state.origin.lon, b.lat, b.lon) }))
-        .filter((b) => b.distKm <= radius)
-        .sort((a, b) => a.distKm - b.distKm)
-        .slice(0, limit);
+  .map((b) => {
+    const distKm = Math.round(haversineKm(state.origin.lat, state.origin.lon, b.lat, b.lon) * (b.roadFactor || 1.35));
+    return { ...b, distKm };
+  })
+  .filter((b) => b.distKm <= radius)
+  .sort((a, b) => a.distKm - b.distKm)
+  .slice(0, limit);
 
       $("coverageNote").textContent = `${candidates.length} playas consultadas de ${BEACHES.length} en catálogo`;
       $("errorBox").style.display = "none";
