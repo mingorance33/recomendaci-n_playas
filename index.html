@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semáforo de Playa · Última Hora</title>
+  <style>
+    /* ==========================================================================
+       Tokens de diseño costero (alto contraste, sin dependencias externas)
+       ========================================================================== */
+    :root {
+      --bg: #f3f7f9;
+      --surface: #ffffff;
+      --surface-2: #eaf1f5;
+      --ink: #0f2432;
+      --ink-muted: #4b6575;
+      --border: #d5e2ea;
+      --accent: #0b6e8a;
+      --accent-ink: #ffffff;
+      --ok-bg: #e7f6ee;
+      --ok-fg: #11643a;
+      --ok-bd: #9fd7b9;
+      --warn-bg: #fff6e0;
+      --warn-fg: #8a5300;
+      --warn-bd: #f0c975;
+      --bad-bg: #fdecec;
+      --bad-fg: #9c1c1c;
+      --bad-bd: #f3b2b2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 6px 24px rgba(15, 36, 50, 0.06);
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b161e;
+        --surface: #12212c;
+        --surface-2: #192d3b;
+        --ink: #e8f1f6;
+        --ink-muted: #9cb4c3;
+        --border: #253d4e;
+        --accent: #22a3c7;
+        --accent-ink: #06151d;
+        --ok-bg: #103222;
+        --ok-fg: #6ee7a8;
+        --ok-bd: #1f6343;
+        --warn-bg: #33260b;
+        --warn-fg: #fcd36d;
+        --warn-bd: #735414;
+        --bad-bg: #381417;
+        --bad-fg: #ff9b9b;
+        --bad-bd: #7a2930;
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at 15% 0%, rgba(11, 110, 138, 0.09), transparent 45%), var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1200px, 100% - 2rem);
+      margin: 0 auto;
+      padding: 1rem 0 3rem;
+    }
+
+    /* ==========================================================================
+       Barra superior
+       ========================================================================== */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 240px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0b6e8a, #1698b8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: -0.015em;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-bd); }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem;
+      gap: 0.15rem;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 0.45rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button.btn:active { transform: scale(0.98); }
+    button.btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       Franja de controles y cajón AEMET
+       ========================================================================== */
+    .controls {
+      margin-top: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+    .field label strong { color: var(--ink); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .drawer {
+      margin-top: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .drawer summary {
+      list-style: none;
+      padding: 0.8rem 1.25rem;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .drawer-body {
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+    .drawer input[type="password"],
+    .drawer input[type="text"] {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.85rem;
+    }
+    .status-msg {
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       Sección Hero: Top 3
+       ========================================================================== */
+    .section-head {
+      margin: 1.5rem 0 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+    }
+    .hero-card.rank-1 {
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(11, 110, 138, 0.14);
+    }
+    .hero-card.blocked {
+      border-color: var(--bad-bd);
+      background: linear-gradient(180deg, var(--bad-bg) 0%, var(--surface) 28%);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .rank-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .hero-title {
+      margin: 0.1rem 0 0;
+      font-size: 1.22rem;
+    }
+    .hero-sub {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .score-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .score-delta {
+      margin-top: 0.25rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.6rem;
+    }
+    .kpi span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+    .kpi strong {
+      font-size: 0.92rem;
+    }
+
+    .tiebreaker {
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+    }
+    .hero-card.blocked .tiebreaker {
+      border-left-color: var(--bad-fg);
+      background: var(--bad-bg);
+      color: var(--bad-fg);
+    }
+
+    /* ==========================================================================
+       Tabla comparativa expandible
+       ========================================================================== */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 0.75rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+    }
+    tr.main-row {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    tr.main-row:hover { background: var(--surface-2); }
+
+    tr.detail-row { display: none; background: var(--bg); }
+    tr.detail-row.open { display: table-row; }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      padding: 0.25rem 0;
+    }
+    .bar-item span {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 0.25rem;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 640px) {
+      .container { width: calc(100% - 1rem); }
+      .topbar { padding: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Barra superior -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="8.5" r="1.6" fill="currentColor" />
+            <circle cx="12" cy="15.5" r="1.6" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1>Semáforo de Playa · Última Hora</h1>
+          <div class="meta-line">
+            <span id="lastUpdate">Actualizado: --:--</span>
+            <span id="sourceBadge" class="badge warn">Simulado AEMET (demo)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="segmented" role="group" aria-label="Perfil de decisión">
+          <button type="button" data-preset="familiar" aria-pressed="true">Familiar / Calma</button>
+          <button type="button" data-preset="paseo" aria-pressed="false">Paseo / Fotografía</button>
+          <button type="button" data-preset="deportiva" aria-pressed="false">Deportiva / Viento</button>
+        </div>
+        <button type="button" class="btn primary" id="simulateDeltaBtn">
+          Simular parte AEMET (delta)
+        </button>
+      </div>
+    </header>
+
+    <!-- Franja de controles -->
+    <section class="controls" aria-label="Controles de decisión">
+      <div class="field">
+        <label for="radiusRange">Radio máximo <strong id="radiusVal">180 km</strong></label>
+        <input id="radiusRange" type="range" min="40" max="750" step="10" value="180" />
+      </div>
+      <div class="field">
+        <label for="wProx">Peso proximidad <strong id="wProxVal">35%</strong></label>
+        <input id="wProx" type="range" min="0" max="100" step="5" value="35" />
+      </div>
+      <div class="field">
+        <label for="wConfort">Peso confort / viento <strong id="wConfortVal">40%</strong></label>
+        <input id="wConfort" type="range" min="0" max="100" step="5" value="40" />
+      </div>
+      <div class="field">
+        <label for="wAgua">Peso agua / UV <strong id="wAguaVal">25%</strong></label>
+        <input id="wAgua" type="range" min="0" max="100" step="5" value="25" />
+      </div>
+      <div class="toggle-row">
+        <label for="onlyAptasToggle" style="cursor:pointer;">Solo aptas (sin bloqueo)</label>
+        <input id="onlyAptasToggle" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent);" />
+      </div>
+    </section>
+
+    <!-- Cajón colapsable AEMET OpenData -->
+    <details class="drawer">
+      <summary>
+        <span>Conexión AEMET OpenData (opcional · con caché y fallback automático)</span>
+        <span class="badge" id="cacheBadge">Caché local lista</span>
+      </summary>
+      <div class="drawer-body">
+        <div class="field">
+          <label for="aemetKeyInput">API Key AEMET OpenData</label>
+          <input id="aemetKeyInput" type="password" placeholder="Pega tu api_key aquí (se guarda en localStorage)" />
+        </div>
+        <div class="field">
+          <label for="aemetBeachId">ID Playa AEMET (opcional, p. ej. 1101201)</label>
+          <input id="aemetBeachId" type="text" placeholder="Ej. 2105001 (Matalascañas)" />
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn" id="fetchAemetBtn">Consultar AEMET</button>
+          <button type="button" class="btn" id="resetDemoBtn">Restaurar demo</button>
+        </div>
+      </div>
+      <div class="drawer-body" style="padding-top:0;">
+        <div class="status-msg" id="aemetStatus">
+          Sin clave configurada: el motor opera con snapshots AEMET simulados y deltas de última hora. Si hay error CORS, red o límite, cae automáticamente a caché/demo.
+        </div>
+      </div>
+    </details>
+
+    <!-- Top 3 Hero -->
+    <div class="section-head">
+      <h2>Top 3 · Decisión de última hora</h2>
+      <p id="rankingMeta">Ranking normalizado 0-100 con bloqueo por aviso costero o racha extrema</p>
+    </div>
+    <section class="hero-grid" id="heroGrid" aria-live="polite"></section>
+
+    <!-- Tabla comparativa expandible -->
+    <div class="section-head">
+      <h2>Comparativa completa</h2>
+      <p>Haz clic en cualquier fila para ver el desglose normalizado por parámetro</p>
+    </div>
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Playa</th>
+            <th>Estado</th>
+            <th>Nota</th>
+            <th>Delta</th>
+            <th>Distancia</th>
+            <th>Viento</th>
+            <th>Agua / Aire</th>
+            <th>UV</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         Dataset base de playas (Andalucía/Sur + referencias Levante/Norte)
+         ====================================================================== */
+      const INITIAL_BEACHES = [
+        { id: "matalascanas", name: "Matalascañas", zone: "Huelva · Atlántico", distKm: 122, avgKmh: 92, air: 24, water: 19, wind: 14, windDir: "SO", uv: 6, state: "Despejado", warning: false, note: "Acceso cómodo" },
+        { id: "isla-canela", name: "Isla Canela", zone: "Huelva · Atlántico", distKm: 168, avgKmh: 95, air: 25, water: 20, wind: 12, windDir: "O", uv: 6, state: "Intervalos", warning: false, note: "Arena amplia" },
+        { id: "chipiona", name: "Chipiona (Regla)", zone: "Cádiz · Atlántico", distKm: 108, avgKmh: 88, air: 23, water: 18, wind: 18, windDir: "NO", uv: 5, state: "Bruma ligera", warning: false, note: "Cerca de salida" },
+        { id: "conil", name: "Conil de la Frontera", zone: "Cádiz · Atlántico", distKm: 156, avgKmh: 90, air: 24, water: 18, wind: 22, windDir: "SE", uv: 7, state: "Despejado", warning: false, note: "Calas resguardadas" },
+        { id: "el-palmar", name: "El Palmar", zone: "Cádiz · Atlántico", distKm: 166, avgKmh: 89, air: 24, water: 17, wind: 31, windDir: "E", uv: 7, state: "Viento moderado", warning: false, note: "Ideal surf" },
+        { id: "zahara", name: "Zahara de los Atunes", zone: "Cádiz · Estrecho", distKm: 188, avgKmh: 86, air: 25, water: 18, wind: 26, windDir: "E", uv: 7, state: "Despejado", warning: false, note: "Aguas claras" },
+        { id: "bolonia", name: "Bolonia", zone: "Cádiz · Estrecho", distKm: 196, avgKmh: 84, air: 24, water: 17, wind: 46, windDir: "E (Levante)", uv: 8, state: "Aviso costero", warning: true, note: "Racha fuerte" },
+        { id: "tarifa", name: "Valdevaqueros / Tarifa", zone: "Cádiz · Estrecho", distKm: 206, avgKmh: 85, air: 23, water: 17, wind: 52, windDir: "E (Levante)", uv: 8, state: "Temporal viento", warning: true, note: "Solo kite/windsurf" },
+        { id: "nerja", name: "Burriana · Nerja", zone: "Málaga · Mediterráneo", distKm: 238, avgKmh: 96, air: 26, water: 21, wind: 11, windDir: "SE", uv: 7, state: "Despejado", warning: false, note: "Agua templada" },
+        { id: "maro", name: "Cala de Maro", zone: "Málaga · Mediterráneo", distKm: 245, avgKmh: 92, air: 26, water: 21, wind: 10, windDir: "E", uv: 7, state: "Soleado", warning: false, note: "Poca brisa" },
+        { id: "javea", name: "Arenal · Jávea", zone: "Alicante · Levante", distKm: 560, avgKmh: 104, air: 27, water: 23, wind: 15, windDir: "E", uv: 8, state: "Despejado", warning: false, note: "Lejos por carretera" },
+        { id: "laredo", name: "La Salvé · Laredo", zone: "Cantabria · Norte", distKm: 730, avgKmh: 102, air: 19, water: 16, wind: 21, windDir: "NO", uv: 4, state: "Nubes altas", warning: false, note: "Clima fresco" }
+      ];
+
+      const PRESETS = {
+        familiar: { prox: 35, confort: 40, agua: 25, idealWind: 10, idealWater: 21 },
+        paseo:    { prox: 40, confort: 45, agua: 15, idealWind: 16, idealWater: 18 },
+        deportiva:{ prox: 25, confort: 50, agua: 25, idealWind: 30, idealWater: 19 }
+      };
+
+      const STORAGE_KEY = "semaforo_playa_state_v1";
+
+      let state = {
+        preset: "familiar",
+        radiusKm: 180,
+        weights: { prox: 35, confort: 40, agua: 25 },
+        onlyAptas: false,
+        sourceMode: "Simulado AEMET (demo)",
+        lastUpdate: new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }),
+        beaches: clone(INITIAL_BEACHES),
+        prevScores: {},
+        prevReasons: {},
+        aemetKey: "",
+        aemetBeachId: "2105001"
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, weights: { ...state.weights, ...(parsed.weights || {}) } };
+        } catch (err) {
+          console.warn("No se pudo leer caché local:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            preset: state.preset,
+            radiusKm: state.radiusKm,
+            weights: state.weights,
+            onlyAptas: state.onlyAptas,
+            sourceMode: state.sourceMode,
+            lastUpdate: state.lastUpdate,
+            beaches: state.beaches,
+            prevScores: state.prevScores,
+            prevReasons: state.prevReasons,
+            aemetKey: state.aemetKey,
+            aemetBeachId: state.aemetBeachId
+          }));
+        } catch (err) {
+          console.warn("No se pudo guardar caché local:", err);
+        }
+      }
+
+      /* ======================================================================
+         Motor de puntuación normalizada (0-100) + bloqueo duro + desempate
+         ====================================================================== */
+      function normalizeWeights(w) {
+        const sum = Math.max(1, w.prox + w.confort + w.agua);
+        return {
+          prox: w.prox / sum,
+          confort: w.confort / sum,
+          agua: w.agua / sum
+        };
+      }
+
+      function scoreBeach(b, presetCfg, weightsNorm, radiusKm) {
+        const proxScore = clamp(100 - (b.distKm / Math.max(radiusKm, 50)) * 75, 5, 100);
+        const windDiff = Math.abs(b.wind - presetCfg.idealWind);
+        const windScore = clamp(100 - windDiff * 2.2, 0, 100);
+        const airScore = clamp(100 - Math.abs(b.air - 24) * 5.5, 20, 100);
+        const confortScore = windScore * 0.72 + airScore * 0.28;
+
+        const waterScore = clamp(100 - Math.abs(b.water - presetCfg.idealWater) * 8.5, 15, 100);
+        const uvPenalty = b.uv >= 9 ? 18 : b.uv >= 8 ? 8 : 0;
+        const aguaScore = clamp(waterScore - uvPenalty, 0, 100);
+
+        let rawScore = Math.round(
+          proxScore * weightsNorm.prox +
+          confortScore * weightsNorm.confort +
+          aguaScore * weightsNorm.agua
+        );
+
+        const blocked = Boolean(b.warning || b.wind >= 42);
+        if (blocked) {
+          rawScore = Math.min(rawScore, 34);
+        }
+
+        const prev = state.prevScores[b.id];
+        const delta = typeof prev === "number" ? rawScore - prev : 0;
+
+        return {
+          ...b,
+          blocked,
+          score: rawScore,
+          delta,
+          breakdown: {
+            prox: Math.round(proxScore),
+            confort: Math.round(confortScore),
+            agua: Math.round(aguaScore),
+            viento: Math.round(windScore)
+          },
+          driveMins: Math.round((b.distKm / b.avgKmh) * 60)
+        };
+      }
+
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function buildTieBreaker(item, index, all) {
+        if (item.blocked) {
+          return item.warning
+            ? "ABORTAR / NO RECOMENDADO: aviso costero activo en parte AEMET."
+            : `ABORTAR / NO RECOMENDADO: racha extrema de ${item.wind} km/h.`;
+        }
+        if (index === 0 && all[1] && !all[1].blocked) {
+          const runner = all[1];
+          const kmDiff = runner.distKm - item.distKm;
+          const windDiff = runner.wind - item.wind;
+          if (kmDiff >= 15 && windDiff >= 3) return `Gana por ${kmDiff} km menos y ${windDiff} km/h menos de viento.`;
+          if (kmDiff >= 20) return `Gana por ${kmDiff} km menos de carretera respecto a ${runner.name}.`;
+          if (windDiff >= 5) return `Gana por viento más flojo (${item.wind} km/h frente a ${runner.wind}).`;
+          return `Mejor equilibrio global (${item.score}/100) en tu radio.`;
+        }
+        if (item.delta >= 5) return `Mejora +${item.delta} pts en el último parte (viento ${item.wind} km/h).`;
+        if (item.delta <= -5) return `Retrocede ${item.delta} pts por cambio de condiciones.`;
+        return `${item.note} · ${item.state.toLowerCase()}.`;
+      }
+
+      /* ======================================================================
+         Simulación de deltas AEMET (última hora)
+         ====================================================================== */
+      function simulateAemetDelta() {
+        const prevMap = {};
+        state.beaches.forEach((b) => { prevMap[b.id] = computeRawPreview(b); });
+        state.prevScores = prevMap;
+
+        state.beaches = state.beaches.map((b) => {
+          const windDelta = randInt(-10, 10);
+          const airDelta = randInt(-2, 2);
+          const waterDelta = randInt(-1, 1);
+          const nextWind = clamp(b.wind + windDelta, 4, 62);
+          const nextWarning = nextWind >= 44 ? true : (nextWind <= 30 ? false : (Math.random() < 0.12 ? !b.warning : b.warning));
+          const nextState = nextWarning
+            ? "Aviso costero"
+            : nextWind >= 28
+              ? "Viento moderado"
+              : airDelta > 0
+                ? "Soleado"
+                : "Intervalos";
+
+          return {
+            ...b,
+            wind: nextWind,
+            air: clamp(b.air + airDelta, 15, 36),
+            water: clamp(b.water + waterDelta, 13, 27),
+            warning: nextWarning,
+            state: nextState
+          };
+        });
+
+        state.sourceMode = "Simulado AEMET (delta)";
+        state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        saveState();
+        render();
+      }
+
+      function computeRawPreview(b) {
+        const presetCfg = PRESETS[state.preset] || PRESETS.familiar;
+        const wNorm = normalizeWeights(state.weights);
+        return scoreBeach(b, presetCfg, wNorm, state.radiusKm).score;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      /* ======================================================================
+         Integración opcional AEMET OpenData con fallback
+         ====================================================================== */
+      async function fetchAemetLive() {
+        const statusEl = document.getElementById("aemetStatus");
+        const key = document.getElementById("aemetKeyInput").value.trim();
+        const beachId = (document.getElementById("aemetBeachId").value.trim() || "2105001");
+        state.aemetKey = key;
+        state.aemetBeachId = beachId;
+        saveState();
+
+        if (!key) {
+          statusEl.textContent = "Introduce una API Key de AEMET OpenData para consultar en vivo. Se mantiene el modo simulado.";
+          return;
+        }
+
+        statusEl.textContent = `Consultando AEMET OpenData para playa ${beachId}...`;
+        try {
+          const url = `https://opendata.aemet.es/opendata/api/prediccion/especifica/playa/${encodeURIComponent(beachId)}/?api_key=${encodeURIComponent(key)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const meta = await res.json();
+          if (!meta || !meta.datos) throw new Error("Respuesta sin campo datos");
+
+          const dataRes = await fetch(meta.datos);
+          if (!dataRes.ok) throw new Error(`HTTP datos ${dataRes.status}`);
+          const payload = await dataRes.json();
+          const first = Array.isArray(payload) ? payload[0] : null;
+          const tempAgua = Number(first?.tAgua?.valor1) || 19;
+          const tempMax = Number(first?.tMaxima?.valor1) || 24;
+
+          const prevMap = {};
+          state.beaches.forEach((b) => { prevMap[b.id] = computeRawPreview(b); });
+          state.prevScores = prevMap;
+
+          state.beaches = state.beaches.map((b, i) => i === 0 ? {
+            ...b,
+            name: first?.nombre ? `${first.nombre} (AEMET)` : b.name,
+            water: tempAgua,
+            air: tempMax,
+            state: "Parte AEMET vivo"
+          } : b);
+
+          state.sourceMode = "Caché local · AEMET";
+          state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+          saveState();
+          statusEl.textContent = `Actualizado desde AEMET (${first?.nombre || beachId}): agua ${tempAgua}°C, máx ${tempMax}°C.`;
+          render();
+        } catch (err) {
+          state.sourceMode = "Caché local";
+          saveState();
+          statusEl.textContent = `Fallback a caché/demo (${err.message}). Habitual por CORS o límite de tasa en navegador.`;
+          render();
+        }
+      }
+
+      /* ======================================================================
+         Renderizado
+         ====================================================================== */
+      function render() {
+        const presetCfg = PRESETS[state.preset] || PRESETS.familiar;
+        const wNorm = normalizeWeights(state.weights);
+
+        // Sincronizar controles
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.preset === state.preset));
+        });
+        document.getElementById("radiusRange").value = state.radiusKm;
+        document.getElementById("radiusVal").textContent = `${state.radiusKm} km`;
+        document.getElementById("wProx").value = state.weights.prox;
+        document.getElementById("wProxVal").textContent = `${state.weights.prox}%`;
+        document.getElementById("wConfort").value = state.weights.confort;
+        document.getElementById("wConfortVal").textContent = `${state.weights.confort}%`;
+        document.getElementById("wAgua").value = state.weights.agua;
+        document.getElementById("wAguaVal").textContent = `${state.weights.agua}%`;
+        document.getElementById("onlyAptasToggle").checked = state.onlyAptas;
+        document.getElementById("aemetKeyInput").value = state.aemetKey || "";
+        document.getElementById("aemetBeachId").value = state.aemetBeachId || "2105001";
+
+        document.getElementById("lastUpdate").textContent = `Actualizado: ${state.lastUpdate}`;
+        const badge = document.getElementById("sourceBadge");
+        badge.textContent = state.sourceMode;
+        badge.className = "badge " + (state.sourceMode.includes("delta") ? "ok" : state.sourceMode.includes("Caché") ? "ok" : "warn");
+
+        // Filtrar por radio y calcular ranking
+        const inRadius = state.beaches
+          .filter((b) => b.distKm <= state.radiusKm)
+          .map((b) => scoreBeach(b, presetCfg, wNorm, state.radiusKm))
+          .filter((b) => (state.onlyAptas ? !b.blocked : true))
+          .sort((a, b) => {
+            if (a.blocked !== b.blocked) return a.blocked ? 1 : -1;
+            if (b.score !== a.score) return b.score - a.score;
+            return a.distKm - b.distKm;
+          });
+
+        const ranked = inRadius.map((item, idx) => ({
+          ...item,
+          rank: idx + 1,
+          reason: buildTieBreaker(item, idx, inRadius)
+        }));
+
+        renderHero(ranked.slice(0, 3));
+        renderTable(ranked);
+      }
+
+      function renderHero(top3) {
+        const grid = document.getElementById("heroGrid");
+        if (!top3.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No hay playas que cumplan el radio o el filtro "Solo aptas". Amplía el radio o desactiva el bloqueo.</div>`;
+          return;
+        }
+
+        grid.innerHTML = top3.map((b) => {
+          const deltaLabel = b.delta === 0 ? "0 pts" : (b.delta > 0 ? `+${b.delta} pts` : `${b.delta} pts`);
+          const deltaClass = b.delta > 0 ? "ok" : b.delta < 0 ? "bad" : "";
+          const stateBadge = b.blocked
+            ? `<span class="badge bad">ABORTAR / NO RECOMENDADO</span>`
+            : b.score >= 72
+              ? `<span class="badge ok">APTA · ${escapeHtml(b.state)}</span>`
+              : `<span class="badge warn">JUSTA · ${escapeHtml(b.state)}</span>`;
+
+          return `
+            <article class="hero-card rank-${b.rank} ${b.blocked ? "blocked" : ""}">
+              <div class="hero-top">
+                <div>
+                  <div class="rank-pill">#${b.rank} · ${escapeHtml(b.zone)}</div>
+                  <h3 class="hero-title">${escapeHtml(b.name)}</h3>
+                  <div class="hero-sub">${b.distKm} km · ~${formatDuration(b.driveMins)} en coche</div>
+                </div>
+                <div class="score-box">
+                  <div class="score-num">${b.score}</div>
+                  <div class="score-delta ${deltaClass}">${deltaLabel}</div>
+                </div>
+              </div>
+              <div>${stateBadge}</div>
+              <div class="kpi-grid">
+                <div class="kpi"><span>Agua / Aire</span><strong>${b.water}° / ${b.air}°</strong></div>
+                <div class="kpi"><span>Viento</span><strong>${b.wind} km/h ${escapeHtml(b.windDir)}</strong></div>
+                <div class="kpi"><span>Índice UV</span><strong>UV ${b.uv}</strong></div>
+              </div>
+              <div class="tiebreaker">${escapeHtml(b.reason)}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderTable(ranked) {
+        const tbody = document.getElementById("tableBody");
+        if (!ranked.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:1.25rem;">Sin resultados para los filtros actuales.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = ranked.map((b) => {
+          const deltaText = b.delta === 0 ? "—" : (b.delta > 0 ? `+${b.delta}` : `${b.delta}`);
+          const statusHtml = b.blocked
+            ? `<span class="badge bad">Bloqueada</span>`
+            : `<span class="badge ok">Apta</span>`;
+
+          return `
+            <tr class="main-row" data-detail="detail-${b.id}" tabindex="0" aria-expanded="false">
+              <td><strong>#${b.rank}</strong></td>
+              <td><strong>${escapeHtml(b.name)}</strong><div style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(b.zone)}</div></td>
+              <td>${statusHtml}</td>
+              <td><strong>${b.score}</strong>/100</td>
+              <td>${deltaText}</td>
+              <td>${b.distKm} km <span style="color:var(--ink-muted);">(${formatDuration(b.driveMins)})</span></td>
+              <td>${b.wind} km/h ${escapeHtml(b.windDir)}</td>
+              <td>${b.water}° / ${b.air}°</td>
+              <td>UV ${b.uv}</td>
+            </tr>
+            <tr class="detail-row" id="detail-${b.id}">
+              <td colspan="9">
+                <div class="breakdown">
+                  ${barItem("Proximidad normalizada", b.breakdown.prox)}
+                  ${barItem("Confort / viento", b.breakdown.confort)}
+                  ${barItem("Agua y UV", b.breakdown.agua)}
+                  ${barItem("Estabilidad de racha", b.breakdown.viento)}
+                </div>
+                <div style="margin-top:0.55rem;font-size:0.82rem;color:var(--ink-muted);">${escapeHtml(b.reason)}</div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr.main-row").forEach((row) => {
+          const toggle = () => {
+            const target = document.getElementById(row.dataset.detail);
+            if (!target) return;
+            const open = target.classList.toggle("open");
+            row.setAttribute("aria-expanded", String(open));
+          };
+          row.addEventListener("click", toggle);
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggle();
+            }
+          });
+        });
+      }
+
+      function barItem(label, val) {
+        return `
+          <div class="bar-item">
+            <span><span>${label}</span><strong>${val}/100</strong></span>
+            <div class="bar-track"><div class="bar-fill" style="width:${val}%;"></div></div>
+          </div>
+        `;
+      }
+
+      function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return h ? `${h}h ${m}m` : `${m}m`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ======================================================================
+         Eventos
+         ====================================================================== */
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.preset;
+          state.preset = p;
+          const cfg = PRESETS[p];
+          state.weights = { prox: cfg.prox, confort: cfg.confort, agua: cfg.agua };
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById("radiusRange").addEventListener("input", (e) => {
+        state.radiusKm = Number(e.target.value);
+        saveState();
+        render();
+      });
+
+      ["wProx", "wConfort", "wAgua"].forEach((id, idx) => {
+        const key = idx === 0 ? "prox" : idx === 1 ? "confort" : "agua";
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.weights[key] = Number(e.target.value);
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById("onlyAptasToggle").addEventListener("change", (e) => {
+        state.onlyAptas = e.target.checked;
+        saveState();
+        render();
+      });
+
+      document.getElementById("simulateDeltaBtn").addEventListener("click", simulateAemetDelta);
+      document.getElementById("fetchAemetBtn").addEventListener("click", fetchAemetLive);
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        state.beaches = clone(INITIAL_BEACHES);
+        state.prevScores = {};
+        state.sourceMode = "Simulado AEMET (demo)";
+        state.lastUpdate = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+        saveState();
+        render();
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
