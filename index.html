@@ -501,7 +501,7 @@
       const windDesc = (day.viento?.descripcion1 || day.viento?.descripcion2 || "moderado").toLowerCase();
       const waveDesc = (day.oleaje?.descripcion1 || day.oleaje?.descripcion2 || "débil").toLowerCase();
       const skyDesc = (day.estadoCielo?.descripcion1 || day.estadoCielo?.descripcion2 || "").toLowerCase();
-      const tMax = Number(day.tMax?.valor1 ?? day.tMax?.valor2 ?? NaN);
+      const tMax = Number(day.tMaxima?.valor1 ?? day.tMaxima?.valor2 ?? NaN);
       const tWater = Number(day.tAgua?.valor1 ?? day.tAgua?.valor2 ?? NaN);
       const uv = Number(day.uvMax?.valor1 ?? day.uvMax?.valor2 ?? NaN);
 
