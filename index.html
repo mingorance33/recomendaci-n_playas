@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recomendaciones de Playas · Última Hora (AEMET en vivo)</title>
+  <title>Recomendaciones de Playa · AEMET en vivo</title>
   <style>
     :root {
       --bg: #f4f7f9;
@@ -214,6 +214,21 @@
       border-left: 3px solid var(--accent);
       padding-left: 10px;
     }
+    .maps-btn {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      background: #f8fafc;
+    }
+    .maps-btn:hover { background: #e0f2fe; border-color: #0284c7; }
     .empty {
       text-align: center;
       padding: 28px 16px;
@@ -252,7 +267,7 @@
         <div class="brand">
           <div class="logo">P</div>
           <div>
-            <h1>Recomendaciones de Playas</h1>
+            <h1>Recomendaciones de Playa</h1>
             <div class="meta">
               <span id="statusBadge" class="badge badge-warn">Cargando AEMET…</span>
               <span id="lastUpdate">Sin consulta aún</span>
@@ -356,6 +371,7 @@
               <th>Oleaje</th>
               <th>Agua / Aire</th>
               <th>UV</th>
+              <th>Mapa</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -370,7 +386,7 @@
 
   <script>
     const CACHE_TTL_MS = 30 * 60 * 1000;
-    const CACHE_PREFIX = "aemet_playa_v2_";
+    const CACHE_PREFIX = "aemet_playa_v3_";
 
     const CITIES = [
       { name: "Sevilla", lat: 37.3891, lon: -5.9845 },
@@ -390,7 +406,6 @@
       { name: "Las Palmas de Gran Canaria", lat: 28.1235, lon: -15.4363 }
     ];
 
-    // Catálogo representativo de códigos oficiales AEMET en costas de España
     const BEACHES = [
       { id: "2105001", name: "El Parador (Matalascañas)", prov: "Huelva", lat: 37.001, lon: -6.554, roadFactor: 2.15 },
       { id: "2105002", name: "Torre del Loro (Mazagón)", prov: "Huelva", lat: 37.065, lon: -6.695, roadFactor: 1.55 },
@@ -433,6 +448,18 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function buildMapsUrl(beach) {
+      const params = new URLSearchParams({
+        api: "1",
+        destination: `${beach.lat},${beach.lon}`,
+        travelmode: "driving"
+      });
+      if (state.origin?.lat != null && state.origin?.lon != null) {
+        params.set("origin", `${state.origin.lat},${state.origin.lon}`);
+      }
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -484,14 +511,10 @@
       }
       const res = await fetch(`/.netlify/functions/aemet?id=${encodeURIComponent(id)}`);
       const text = await res.text();
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = JSON.parse(text);
       const item = Array.isArray(json) ? json[0] : json;
-      if (!item || !item.prediccion) {
-        throw new Error("Respuesta AEMET sin predicción");
-      }
+      if (!item || !item.prediccion) throw new Error("Respuesta AEMET sin predicción");
       writeCache(id, item);
       return { data: item, fromCache: false };
     }
@@ -548,9 +571,7 @@
       );
       if (pred.blocked) score = Math.min(score, 35);
 
-      const reasonParts = [];
-      reasonParts.push(`${Math.round(distKm)} km`);
-      reasonParts.push(`viento ${pred.windDesc}`);
+      const reasonParts = [`${Math.round(distKm)} km`, `viento ${pred.windDesc}`];
       if (pred.tWater !== null) reasonParts.push(`agua ${pred.tWater}°`);
 
       return {
@@ -591,6 +612,7 @@
                 <div><span class="sub">UV máx</span><strong>${r.pred.uv ?? "—"}</strong></div>
               </div>
               <div class="reason">${r.reason}</div>
+              <a class="maps-btn" href="${buildMapsUrl(r)}" target="_blank" rel="noopener noreferrer">🗺️ Cómo llegar</a>
             </div>
           `;
         }).join("");
@@ -598,7 +620,7 @@
 
       const tbody = $("tableBody");
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="empty">Sin filas para mostrar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="empty">Sin filas para mostrar.</td></tr>`;
         return;
       }
 
@@ -618,11 +640,12 @@
             <td>${r.pred.waveDesc}</td>
             <td>${r.pred.tWater ?? "—"}° / ${r.pred.tMax ?? "—"}°</td>
             <td>${r.pred.uv ?? "—"}</td>
+            <td><a href="${buildMapsUrl(r)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--accent);font-weight:600;text-decoration:none;">Mapa</a></td>
           </tr>
         `;
         const detailRow = isOpen ? `
           <tr class="breakdown-row">
-            <td colspan="9">
+            <td colspan="10">
               Desglose normalizado → Proximidad: <strong>${r.breakdown.distNorm}/100</strong> ·
               Confort mar/viento: <strong>${r.breakdown.comfortNorm}/100</strong> ·
               Agua/UV: <strong>${r.breakdown.waterNorm}/100</strong> ·
@@ -759,11 +782,7 @@
             btn.textContent = prevText;
             alert(`No se pudo actualizar el GPS (${err.message}). Revisa "Ubicación exacta" en el navegador.`);
           },
-          {
-            enableHighAccuracy: true,
-            timeout: 12000,
-            maximumAge: 0
-          }
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
       });
 
