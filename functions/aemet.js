@@ -3,6 +3,7 @@ export async function handler(event) {
   if (!id || !/^\d{5,7}$/.test(id)) {
     return {
       statusCode: 400,
+      headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ error: "ID de playa no válido" })
     };
   }
@@ -11,46 +12,82 @@ export async function handler(event) {
   if (!apiKey) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Falta la variable AEMET_API_KEY en Netlify" })
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ error: "Falta AEMET_API_KEY en Netlify" })
     };
   }
 
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
   try {
-    // Paso 1: pedir metadatos y URL de datos reales a AEMET
-    const metaRes = await fetch(
-      `https://opendata.aemet.es/opendata/api/prediccion/especifica/playa/${id}?api_key=${encodeURIComponent(apiKey)}`
-    );
-    if (!metaRes.ok) {
-      return {
-        statusCode: metaRes.status,
-        body: JSON.stringify({ error: `AEMET HTTP ${metaRes.status}` })
-      };
+    let meta = null;
+    let lastMetaError = "";
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const metaRes = await fetch(
+        `https://opendata.aemet.es/opendata/api/prediccion/especifica/playa/${id}?api_key=${encodeURIComponent(apiKey)}`,
+        { headers: { Accept: "application/json" } }
+      );
+      const rawMeta = await metaRes.text();
+      try {
+        meta = JSON.parse(rawMeta);
+      } catch {
+        lastMetaError = `Respuesta no JSON (HTTP ${metaRes.status})`;
+      }
+
+      if (metaRes.ok && meta?.datos) break;
+      lastMetaError = meta?.descripcion || `HTTP ${metaRes.status}`;
+      if (attempt === 0) await sleep(500);
     }
-    const meta = await metaRes.json();
-    if (!meta.datos) {
+
+    if (!meta?.datos) {
       return {
         statusCode: 502,
-        body: JSON.stringify({ error: meta.descripcion || "Sin URL de datos en AEMET" })
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          error: "Error al obtener los datos",
+          stage: "meta",
+          detail: lastMetaError,
+          aemetEstado: meta?.estado ?? null
+        })
       };
     }
 
-    // Paso 2: descargar el JSON final de la playa
     const dataRes = await fetch(meta.datos);
+    if (!dataRes.ok) {
+      return {
+        statusCode: 502,
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          error: "Error al obtener los datos",
+          stage: "datos",
+          detail: `HTTP ${dataRes.status}`
+        })
+      };
+    }
+
     const buffer = await dataRes.arrayBuffer();
-    const text = new TextDecoder("iso-8859-15").decode(buffer);
+    const contentType = dataRes.headers.get("content-type") || "";
+    const charset = contentType.toLowerCase().includes("utf-8") ? "utf-8" : "iso-8859-15";
+    const text = new TextDecoder(charset).decode(buffer);
 
     return {
       statusCode: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=1800" // caché 30 minutos
+        "Cache-Control": "public, max-age=1800"
       },
       body: text
     };
   } catch (err) {
     return {
-      statusCode: 500,
-      body: JSON.stringify({ error: err.message })
+      statusCode: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({
+        error: "Error al obtener los datos",
+        stage: "exception",
+        detail: err.message
+      })
     };
   }
 }
