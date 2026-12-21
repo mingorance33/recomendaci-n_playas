@@ -351,7 +351,7 @@
               <th>Playa</th>
               <th>Estado</th>
               <th>Nota</th>
-              <th>Distancia</th>
+              <th>Distancia aprox.</th>
               <th>Viento</th>
               <th>Oleaje</th>
               <th>Agua / Aire</th>
@@ -370,7 +370,7 @@
 
   <script>
     const CACHE_TTL_MS = 30 * 60 * 1000;
-    const CACHE_PREFIX = "aemet_playa_v1_";
+    const CACHE_PREFIX = "aemet_playa_v2_";
 
     const CITIES = [
       { name: "Sevilla", lat: 37.3891, lon: -5.9845 },
@@ -393,30 +393,30 @@
     // Catálogo representativo de códigos oficiales AEMET en costas de España
     const BEACHES = [
       { id: "2105001", name: "El Parador (Matalascañas)", prov: "Huelva", lat: 37.001, lon: -6.554, roadFactor: 2.15 },
-      { id: "2105002", name: "Torre del Loro (Mazagón)", prov: "Huelva", lat: 37.065, lon: -6.695 },
-      { id: "2106001", name: "Punta Umbría", prov: "Huelva", lat: 37.175, lon: -6.968 },
-      { id: "2101001", name: "Isla Canela", prov: "Huelva", lat: 37.168, lon: -7.367 },
-      { id: "1101601", name: "Regla", prov: "Cádiz", lat: 36.735, lon: -6.439 },
-      { id: "1101201", name: "La Victoria", prov: "Cádiz", lat: 36.506, lon: -6.280 },
-      { id: "1101401", name: "La Fontanilla (Conil)", prov: "Cádiz", lat: 36.282, lon: -6.098 },
-      { id: "1103501", name: "Tarifa / Los Lances", prov: "Cádiz", lat: 36.026, lon: -5.616 },
-      { id: "2906901", name: "La Fontanilla (Marbella)", prov: "Málaga", lat: 36.508, lon: -4.906 },
-      { id: "2906701", name: "La Malagueta", prov: "Málaga", lat: 36.718, lon: -4.411 },
-      { id: "1814001", name: "Playa de Granada (Motril)", prov: "Granada", lat: 36.701, lon: -3.532 },
-      { id: "0401301", name: "El Palmeral / Cabo de Gata", prov: "Almería", lat: 36.722, lon: -2.192 },
-      { id: "3001601", name: "Calblanque", prov: "Murcia", lat: 37.606, lon: -0.733 },
-      { id: "0301401", name: "San Juan", prov: "Alicante", lat: 38.383, lon: -0.427 },
-      { id: "4625001", name: "Malvarrosa", prov: "Valencia", lat: 39.478, lon: -0.323 },
-      { id: "1204001", name: "Playa Norte (Peñíscola)", prov: "Castellón", lat: 40.369, lon: 0.409 },
-      { id: "4314801", name: "L'Arrabassada", prov: "Tarragona", lat: 41.121, lon: 1.272 },
-      { id: "0801901", name: "Barceloneta", prov: "Barcelona", lat: 41.378, lon: 2.189 },
-      { id: "1704801", name: "Sa Tuna (Begur)", prov: "Girona", lat: 41.947, lon: 3.226 },
-      { id: "0704001", name: "Cala Major", prov: "Mallorca", lat: 39.547, lon: 2.599 },
-      { id: "1503001", name: "Riazor", prov: "A Coruña", lat: 43.368, lon: -8.409 },
-      { id: "3302401", name: "San Lorenzo", prov: "Asturias", lat: 43.543, lon: -5.652 },
-      { id: "3907501", name: "El Sardinero", prov: "Cantabria", lat: 43.473, lon: -3.784 },
-      { id: "2006901", name: "La Concha", prov: "Gipuzkoa", lat: 43.317, lon: -1.985 },
-      { id: "3501601", name: "Las Canteras", prov: "Las Palmas", lat: 28.141, lon: -15.436 }
+      { id: "2105002", name: "Torre del Loro (Mazagón)", prov: "Huelva", lat: 37.065, lon: -6.695, roadFactor: 1.55 },
+      { id: "2106001", name: "Punta Umbría", prov: "Huelva", lat: 37.175, lon: -6.968, roadFactor: 1.25 },
+      { id: "2101001", name: "Isla Canela", prov: "Huelva", lat: 37.168, lon: -7.367, roadFactor: 1.25 },
+      { id: "1101601", name: "Regla", prov: "Cádiz", lat: 36.735, lon: -6.439, roadFactor: 1.45 },
+      { id: "1101201", name: "La Victoria", prov: "Cádiz", lat: 36.506, lon: -6.280, roadFactor: 1.25 },
+      { id: "1101401", name: "La Fontanilla (Conil)", prov: "Cádiz", lat: 36.282, lon: -6.098, roadFactor: 1.25 },
+      { id: "1103501", name: "Tarifa / Los Lances", prov: "Cádiz", lat: 36.026, lon: -5.616, roadFactor: 1.35 },
+      { id: "2906901", name: "La Fontanilla (Marbella)", prov: "Málaga", lat: 36.508, lon: -4.906, roadFactor: 1.35 },
+      { id: "2906701", name: "La Malagueta", prov: "Málaga", lat: 36.718, lon: -4.411, roadFactor: 1.35 },
+      { id: "1814001", name: "Playa de Granada (Motril)", prov: "Granada", lat: 36.701, lon: -3.532, roadFactor: 1.35 },
+      { id: "0401301", name: "El Palmeral / Cabo de Gata", prov: "Almería", lat: 36.722, lon: -2.192, roadFactor: 1.35 },
+      { id: "3001601", name: "Calblanque", prov: "Murcia", lat: 37.606, lon: -0.733, roadFactor: 1.35 },
+      { id: "0301401", name: "San Juan", prov: "Alicante", lat: 38.383, lon: -0.427, roadFactor: 1.30 },
+      { id: "4625001", name: "Malvarrosa", prov: "Valencia", lat: 39.478, lon: -0.323, roadFactor: 1.25 },
+      { id: "1204001", name: "Playa Norte (Peñíscola)", prov: "Castellón", lat: 40.369, lon: 0.409, roadFactor: 1.30 },
+      { id: "4314801", name: "L'Arrabassada", prov: "Tarragona", lat: 41.121, lon: 1.272, roadFactor: 1.30 },
+      { id: "0801901", name: "Barceloneta", prov: "Barcelona", lat: 41.378, lon: 2.189, roadFactor: 1.25 },
+      { id: "1704801", name: "Sa Tuna (Begur)", prov: "Girona", lat: 41.947, lon: 3.226, roadFactor: 1.35 },
+      { id: "0704001", name: "Cala Major", prov: "Mallorca", lat: 39.547, lon: 2.599, roadFactor: 1.25 },
+      { id: "1503001", name: "Riazor", prov: "A Coruña", lat: 43.368, lon: -8.409, roadFactor: 1.30 },
+      { id: "3302401", name: "San Lorenzo", prov: "Asturias", lat: 43.543, lon: -5.652, roadFactor: 1.30 },
+      { id: "3907501", name: "El Sardinero", prov: "Cantabria", lat: 43.473, lon: -3.784, roadFactor: 1.30 },
+      { id: "2006901", name: "La Concha", prov: "Gipuzkoa", lat: 43.317, lon: -1.985, roadFactor: 1.30 },
+      { id: "3501601", name: "Las Canteras", prov: "Las Palmas", lat: 28.141, lon: -15.436, roadFactor: 1.25 }
     ];
 
     const PRESETS = {
@@ -580,7 +580,7 @@
                 <div>
                   <div class="sub">#${i + 1} · ${r.prov}</div>
                   <h3 class="beach-name">${r.name}</h3>
-                  <div class="sub">${Math.round(r.distKm)} km · ~${Math.max(15, Math.round(r.distKm * 0.9))} min</div>
+                  <div class="sub">${Math.round(r.distKm)} km · ~${Math.max(15, Math.round(r.distKm * 0.75))} min</div>
                 </div>
                 <div class="score">${r.score}</div>
               </div>
@@ -647,13 +647,13 @@
       const limit = Number($("limitSelect").value);
 
       const candidates = BEACHES
-  .map((b) => {
-    const distKm = Math.round(haversineKm(state.origin.lat, state.origin.lon, b.lat, b.lon) * (b.roadFactor || 1.35));
-    return { ...b, distKm };
-  })
-  .filter((b) => b.distKm <= radius)
-  .sort((a, b) => a.distKm - b.distKm)
-  .slice(0, limit);
+        .map((b) => {
+          const distKm = Math.round(haversineKm(state.origin.lat, state.origin.lon, b.lat, b.lon) * (b.roadFactor || 1.35));
+          return { ...b, distKm };
+        })
+        .filter((b) => b.distKm <= radius)
+        .sort((a, b) => a.distKm - b.distKm)
+        .slice(0, limit);
 
       $("coverageNote").textContent = `${candidates.length} playas consultadas de ${BEACHES.length} en catálogo`;
       $("errorBox").style.display = "none";
@@ -731,23 +731,38 @@
       });
 
       $("gpsBtn").addEventListener("click", () => {
-        if (!navigator.geolocation) return;
-        $("gpsBtn").disabled = true;
+        if (!navigator.geolocation) {
+          alert("Este navegador no soporta geolocalización.");
+          return;
+        }
+        const btn = $("gpsBtn");
+        const prevText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "⏳ GPS...";
+
         navigator.geolocation.getCurrentPosition(
           (pos) => {
+            const acc = Math.round(pos.coords.accuracy || 0);
             state.origin = {
-              name: "Mi ubicación",
+              name: `Mi ubicación (±${acc} m)`,
               lat: pos.coords.latitude,
               lon: pos.coords.longitude,
               mode: "GPS"
             };
-            $("gpsBtn").disabled = false;
+            btn.disabled = false;
+            btn.textContent = prevText;
             syncLabels();
-            runQuery(false);
+            runQuery(true);
           },
-          () => {
-            $("gpsBtn").disabled = false;
-            alert("No se pudo obtener la ubicación GPS. Usa el selector manual.");
+          (err) => {
+            btn.disabled = false;
+            btn.textContent = prevText;
+            alert(`No se pudo actualizar el GPS (${err.message}). Revisa "Ubicación exacta" en el navegador.`);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 12000,
+            maximumAge: 0
           }
         );
       });
